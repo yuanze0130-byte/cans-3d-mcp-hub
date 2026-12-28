@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>罐头 · 3D MCP Hub</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('cans.mcp.theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 64px Frosted Minimalist Top Bar (Cans Signature) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="#FC7C08" stroke="#111111" stroke-width="2.4"/>
+            <polygon points="18,8.5 27,13.5 18,18.5 9,13.5" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="9,13.5 18,18.5 18,28 9,23" fill="#089CFC" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="27,13.5 18,18.5 18,28 27,23" fill="#FFF5EB" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-cn">罐头</span>
+          <span class="brand-en">3D MCP Hub</span>
+        </div>
+      </div>
+
+      <nav class="site-nav" role="tablist">
+        <button class="nav-link is-active" data-tab="overview" role="tab">总览控制台</button>
+        <button class="nav-link" data-tab="matrix" role="tab">全栈三维矩阵</button>
+        <button class="nav-link" data-tab="codex" role="tab">Codex 配置</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="codex-pill" id="codexPill" title="Codex 桌面端运行状态">
+          <span class="dot"></span>
+          <span id="codexPillText">检测中...</span>
+        </div>
+        <button class="icon-btn" id="refreshBtn" title="立即刷新状态">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="切换浅色 / 深色主题">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Restart Notice Banner -->
+    <div class="restart-banner hidden" id="restartBanner">
+      <div class="restart-banner-left">
+        <span class="badge-orange">配置已更新</span>
+        <span>Codex 仅在启动时读取 <code>config.toml</code>，已自动备份原配置；<strong>重启 Codex</strong> 后新的 MCP 连接即可生效。</span>
+      </div>
+      <button class="btn-mini" id="dismissRestartBtn">知道了</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section class="tab-panel is-active" id="tab-overview">
+      <!-- Hero KPI Strip -->
+      <div class="hero-strip">
+        <div class="hero-head">
+          <div>
+            <div class="eyebrow">CANS STUDIO · 3D AI BRIDGE</div>
+            <h1 class="hero-title">三维软件 <span class="accent-orange">MCP</span> 实时控制台</h1>
+          </div>
+          <div class="meta-stamp">
+            <span id="machineName">DESKTOP-ME7U89R</span>
+            <span>·</span>
+            <span>刷新于 <strong id="lastUpdated">--:--:--</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">MCP 桥接在线</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpiBridges">0</span>
+              <span class="kpi-tag tag-blue">实时管道 / 端口探测</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">运行中的三维进程</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpiRunning">0</span>
+              <span class="kpi-tag tag-neutral" id="kpiInstalledNote">本机已装 0 款</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Codex 已接入 MCP</div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpiRegistered">0</span>
+              <span class="kpi-tag tag-orange">自动备份 config.toml</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured 3ds Max Control Center -->
+      <div class="section-head">
+        <h2>3ds Max 核心桥接与多实例切换</h2>
+        <span class="section-sub">支持 2023–2027 原生 GUP 管道与参考图叠线建模</span>
+      </div>
+      <div id="maxFeaturedCard"></div>
+
+      <!-- Other Mainstream 3D MCP Quick Grid -->
+      <div class="section-head" style="margin-top: 28px;">
+        <h2>主流三维软件 MCP 接入</h2>
+        <span class="section-sub">全盘注册表自动识别已装版本 · 支持一键自动安装 MCP 与写入 Codex</span>
+      </div>
+      <div class="dcc-grid" id="overviewMatrixGrid"></div>
+    </section>
+
+    <!-- TAB 2: FULL MATRIX -->
+    <section class="tab-panel" id="tab-matrix">
+      <div class="section-head">
+        <h2>全栈主流三维软件 MCP 矩阵</h2>
+        <span class="section-sub">共收录 8 款主流开源 3D MCP（MIT 许可），实时探测进程与本地桥接端口</span>
+      </div>
+      <div class="dcc-grid" id="fullMatrixGrid"></div>
+    </section>
+
+    <!-- TAB 3: CODEX CONFIG -->
+    <section class="tab-panel" id="tab-codex">
+      <div class="section-head">
+        <h2>Codex MCP 配置中心</h2>
+        <span class="section-sub">仅增删三维软件 MCP 条目，严格保留 <code>node_repl</code>、<code>memory</code> 与所有个人设置</span>
+      </div>
+      <div class="config-card">
+        <div class="config-top">
+          <div>
+            <div class="config-label">配置文件路径</div>
+            <code class="config-path" id="configPathText">C:UsersYUANZE.codexconfig.toml</code>
+          </div>
+          <div class="config-actions">
+            <button class="btn btn-secondary btn-sm" id="openConfigBtn">打开 config.toml</button>
+          </div>
+        </div>
+        <div class="config-table-wrap">
+          <table class="config-table">
+            <thead>
+              <tr>
+                <th>MCP 名称</th>
+                <th>启动命令 / 地址</th>
+                <th>环境变量 / 锁定</th>
+                <th>来源类型</th>
+              </tr>
+            </thead>
+            <tbody id="codexTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Setup Drawer / Modal -->
+  <div class="modal-backdrop hidden" id="setupModal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <span class="badge-blue" id="modalLicense">MIT</span>
+          <h3 id="modalTitle">安装与配置指南</h3>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="cmd-box">
+          <code id="modalCmd"></code>
+          <button class="btn-mini" id="copyCmdBtn">复制命令</button>
+        </div>
+        <ol class="setup-steps" id="modalSteps"></ol>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" id="modalRepoBtn">查看 GitHub 仓库</button>
+        <button class="btn btn-primary btn-sm" id="modalRunBtn">终端一键安装</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Auto-Install Progress Modal -->
+  <div class="modal-backdrop hidden" id="installModal">
+    <div class="modal-card modal-install" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <span class="badge-orange" id="installStatusBadge">正在安装...</span>
+          <h3 id="installTitle">自动安装 MCP</h3>
+        </div>
+        <button class="icon-btn" id="closeInstallModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="install-step-bar">
+          <span class="install-step-label" id="installStepText">准备中...</span>
+        </div>
+        <pre class="install-log" id="installLogBox"></pre>
+        <div class="install-note hidden" id="installNoteBox"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary btn-sm" id="installDoneBtn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
