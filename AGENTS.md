@@ -47,19 +47,19 @@
 - **明暗主题**：浅色与深色（`html[data-theme="dark"]`）双主题，左侧固定导航栏 + 3 步线性总览流程。
 - **品牌合规**：官方支持软件卡片仅对开放第三方兼容性标识授权的 **Blender** 使用未修改官方 `blender_logo.svg`；其余软件在未取得书面授权前保留文字/缩写标识与非官方合作声明。
 
-## 5. 已接入的 8 款三维软件 MCP（均为 MIT 协议）
-| 软件 | 开源仓库 | 启动 / 协议 | 自动安装能力 |
-| --- | --- | --- | --- |
-| **3ds Max** | `cl0nazepamm/3dsmax-mcp` (v2.2.0) | 原生 C++ GUP 命名管道，支持 `MCP_MAX_PID` / `MCP_MAX_PIPE` 锁定实例 | 全自动（下载静默安装，覆盖 2023–2027，并写入 Codex） |
-| **Blender** | `ahujasid/mcp-for-blender` | `uvx mcp-for-blender`，TCP `:9876` | 全自动（安装插件 + 写入 Codex） |
-| **Cinema 4D** | `kumoproductions/mcp-cinema4d` | `npx -y @kumoproductions/mcp-cinema4d`，TCP `:18710` | 半自动（克隆插件、预热 npx + 写入 Codex） |
-| **Houdini** | `JTCHE/houdini-mcp` | `uvx --from houdini-mcp-server houdinimcp-bridge`，TCP `:9877` | 全自动（`uv tool install` + `houdinimcp-install --yes` + 写入 Codex） |
-| **Rhino 8** | `jingcheng-chen/rhinomcp` | `uvx rhinomcp@latest`，TCP `:1999` | 半自动（安装服务端 + 写入 Codex，需在 Rhino 内装 `RhinoMCP` 并执行 `mcpstart`） |
-| **Unreal Engine** | `chongdashu/unreal-mcp` | TCP `:55557` | 半自动（克隆仓库并 `uv sync` + 写入 Codex，需拷 `UnrealMCP` 到工程 `Plugins/`） |
-| **SketchUp** | `mhyrr/sketchup-mcp` | `uvx sketchup-mcp`，TCP `:9876` | 全自动（装服务端 + 拷贝 Ruby 扩展 + 写入 Codex） |
-| **Maya** | `science-animated/maya-mcp` | `commandPort :9877` | 全自动（装服务端 + 写入 `userSetup.py` 自启 + 写入 Codex） |
+## 5. 已接入的 8 款三维软件 MCP
+| 软件 | 开源仓库 | 上游许可 | 启动 / 协议 | 自动安装能力 |
+| --- | --- | --- | --- | --- |
+| **3ds Max** | `cl0nazepamm/3dsmax-mcp` (v2.2.0) | MIT | 原生 C++ GUP 命名管道，支持 `MCP_MAX_PID` / `MCP_MAX_PIPE` 锁定实例 | 全自动（下载静默安装，覆盖 2023–2027，并写入 Codex） |
+| **Blender** | `ahujasid/mcp-for-blender` | GPL-3.0-or-later | `uvx mcp-for-blender`，TCP `:9876` | 全自动（安装插件 + 写入 Codex） |
+| **Cinema 4D** | `kumoproductions/mcp-cinema4d` | MIT | `npx -y @kumoproductions/mcp-cinema4d`，TCP `:18710` | 半自动（克隆插件、无阻塞预热 npm 包 + 写入 Codex；面向 C4D 2026，2026.4+ 勿与官方内置 MCP 同开） |
+| **Houdini** | `JTCHE/houdini-mcp` | MIT | `uvx --from houdini-mcp-server houdinimcp-bridge`，TCP `:9877` | 全自动（`uv tool install` + `houdinimcp-install --yes` + 写入 Codex） |
+| **Rhino 8** | `jingcheng-chen/rhinomcp` | MIT | `uvx rhinomcp@latest`，TCP `:1999` | 半自动（安装服务端 + 写入 Codex，需在 Rhino 内装 `RhinoMCP` 并执行 `mcpstart`） |
+| **Unreal Engine** | `chongdashu/unreal-mcp` | 未声明（根目录无 LICENSE） | `uv --directory .../Python run unreal_mcp_server.py`，TCP `:55557` | 半自动（须先克隆仓库并 `uv sync` 后再接入 Codex，并拷 `UnrealMCP` 到工程 `Plugins/`） |
+| **SketchUp** | `mhyrr/sketchup-mcp` | MIT（pyproject） | `uvx sketchup-mcp`，TCP `:9876` | 全自动（装服务端 + 拷贝 Ruby 扩展 + 写入 Codex） |
+| **Maya** | `science-animated/maya-mcp` | MIT | `commandPort :9877` | 全自动（装服务端 + 拉取部署 `maya_mcp_handlers.py` 与 `executeDeferred` 自启 `userSetup.py` + 写入 Codex） |
 
-> 提示：Blender 与 SketchUp 默认 TCP 端口均为 `:9876`，同时开启 MCP 时需错开端口。
+> 提示：Blender 与 SketchUp 默认 TCP 端口均为 `:9876`，Houdini 与 Maya 默认 TCP 端口均为 `:9877`，同时开启 MCP 时需错开端口。
 
 ## 6. 五条强制工程红线（严禁回退）
 1. **PyInstaller 与 Inno Setup 的 `dist` 路径同步 + 仅发安装版**：  

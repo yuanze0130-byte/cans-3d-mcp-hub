@@ -270,6 +270,8 @@ def detect_local_artifacts(app_id: str, paths: dict[str, Any] | None = None, che
         hit(_exists(hub / "repos" / "unreal-mcp"), "仓库已下载")
     elif app_id == "maya":
         hit(_exists(uv_bin / "maya-mcp.exe") or _exists(uv_tools / "maya-mcp"), "uv 工具")
+        hit(_exists(hub / "extensions" / "maya-mcp"), "脚本源码已下载")
+        hit(_exists(home / "Documents" / "maya" / "scripts" / "maya_mcp_handlers.py"), "Maya 脚本已部署")
     return hits
 
 

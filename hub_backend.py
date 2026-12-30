@@ -142,7 +142,7 @@ CATALOG: list[dict[str, Any]] = [
         "mcp_key": "blender",
         "repo": "https://github.com/ahujasid/mcp-for-blender",
         "repo_label": "ahujasid/mcp-for-blender",
-        "license": "MIT",
+        "license": "GPL-3.0",
         "bridge_type": "tcp",
         "default_port": 9876,
         "process_names": ["blender.exe", "blender"],
@@ -186,7 +186,7 @@ CATALOG: list[dict[str, Any]] = [
         "setup_steps": [
             "点击「一键安装 MCP」自动预拉取 npm 包、下载 C4D 插件源码并写入 Codex 配置",
             "将下载目录中的插件文件夹放入 Cinema 4D 的 plugins 目录并在 C4D 中启动 MCP Bridge (:18710)",
-            "若使用 Cinema 4D 2026.4+，也可在 Preferences -> MCP 启用官方内置服务",
+            "该社区插件主要面向 Cinema 4D 2026；2026.4+ 另内置官方 MCP，请勿同时启用两套服务",
         ],
     },
     {
@@ -214,7 +214,7 @@ CATALOG: list[dict[str, Any]] = [
         "setup_cmd": "uv tool install houdini-mcp-server --force && houdinimcp-install --yes",
         "setup_steps": [
             "点击「一键安装 MCP」自动安装 houdini-mcp-server、运行 houdinimcp-install --yes 并写入 Codex 配置",
-            "重启 Houdini 与 Codex 即可自动连接（默认 :9877 或动态端口）",
+            "重启 Houdini 与 Codex 即可自动连接（默认 :9877 与 Maya 共用，避免同时监听）",
         ],
     },
     {
@@ -254,7 +254,7 @@ CATALOG: list[dict[str, Any]] = [
         "mcp_key": "unreal",
         "repo": "https://github.com/chongdashu/unreal-mcp",
         "repo_label": "chongdashu/unreal-mcp",
-        "license": "MIT",
+        "license": "未声明",
         "bridge_type": "tcp",
         "default_port": 55557,
         "process_names": ["UnrealEditor.exe", "UE4Editor.exe"],
@@ -325,8 +325,8 @@ CATALOG: list[dict[str, Any]] = [
         "auto_install_mode": "full",
         "setup_cmd": "uv tool install git+https://github.com/science-animated/maya-mcp --force",
         "setup_steps": [
-            "点击「一键安装 MCP」自动安装 maya-mcp、写入 userSetup.py 自启脚本（如存在 Maya 目录）并注册到 Codex",
-            "启动 Maya（或在 Script Editor 执行 cmds.commandPort(name=':9877', sourceType='python')）",
+            "点击「一键安装 MCP」自动安装 maya-mcp、拉取并部署 maya_mcp_handlers.py 与延迟自启 userSetup.py（如存在 Maya 目录），同时注册到 Codex",
+            "启动 Maya 自动通过 executeDeferred 开启 :9877（注意与 Houdini 默认端口相同，避免同时监听）",
             "重启 Codex 即可连上",
         ],
     },
@@ -1055,10 +1055,7 @@ def _build_mcp_block(app_id: str, env_overrides: dict[str, str] | None = None) -
         mcp_key = "rhino"
     elif app_id == "unreal":
         repo_py = HUB_DATA_DIR / "repos" / "unreal-mcp" / "Python"
-        if repo_py.exists():
-            cmd, args = _uv_cmd(), ["--directory", str(repo_py), "run", "unreal_mcp_server.py"]
-        else:
-            cmd, args = _uvx_cmd(), ["--from", "git+https://github.com/chongdashu/unreal-mcp.git", "unreal-mcp"]
+        cmd, args = _uv_cmd(), ["--directory", str(repo_py), "run", "unreal_mcp_server.py"]
         mcp_key = "unreal"
     elif app_id == "sketchup":
         su = UV_BIN_DIR / "sketchup-mcp.exe"
@@ -1673,7 +1670,11 @@ class HubBackend:
                 if rc != 0:
                     raise RuntimeError(f"拉取 mcp-cinema4d 失败 (exit {rc})")
             self._log_job(app_id, "预热 @kumoproductions/mcp-cinema4d npm 包...", step="预热 npm 包")
-            self._run_cmd_logged(app_id, [_npx_cmd(), "-y", "@kumoproductions/mcp-cinema4d", "--help"], timeout=120)
+            self._run_cmd_logged(
+                app_id,
+                [_npx_cmd(), "-y", "--package=@kumoproductions/mcp-cinema4d", "node", "-e", "console.log('mcp-cinema4d cached')"],
+                timeout=120,
+            )
             return f"已预热 npm 服务端并下载 C4D 插件到 {plg_dir}，同时写入 Codex 配置。请将插件目录放入 Cinema 4D plugins 文件夹并重启 Codex。"
 
         if app_id == "rhino":
@@ -1704,28 +1705,65 @@ class HubBackend:
             rc = self._run_cmd_logged(app_id, [uv, "tool", "install", "git+https://github.com/science-animated/maya-mcp", "--force"])
             if rc != 0:
                 raise RuntimeError(f"uv tool install maya-mcp 失败 (exit {rc})")
+            ext_dir = HUB_DATA_DIR / "extensions" / "maya-mcp"
+            self._log_job(app_id, "拉取 maya_mcp_handlers.py 与 userSetup.py...", step="下载 Maya 脚本")
+            if ext_dir.exists():
+                self._run_cmd_logged(app_id, [git, "-C", str(ext_dir), "pull", "--ff-only"])
+            else:
+                ext_dir.parent.mkdir(parents=True, exist_ok=True)
+                rc2 = self._run_cmd_logged(
+                    app_id,
+                    [git, "clone", "--depth", "1", "https://github.com/science-animated/maya-mcp.git", str(ext_dir)],
+                )
+                if rc2 != 0:
+                    raise RuntimeError(f"拉取 science-animated/maya-mcp 失败 (exit {rc2})")
             maya_scripts = USER_HOME / "Documents" / "maya" / "scripts"
             if maya_scripts.exists():
+                handler_src = ext_dir / "maya_mcp_handlers.py"
+                if handler_src.is_file():
+                    handler_dst = maya_scripts / "maya_mcp_handlers.py"
+                    shutil.copy2(handler_src, handler_dst)
+                    self._log_job(app_id, f"已自动部署 Maya 处理脚本: {handler_dst}")
                 us = maya_scripts / "userSetup.py"
-                snippet = "\n# Added by 3D MCP Hub\nimport maya.cmds as cmds\nif not cmds.commandPort(':9877', query=True):\n    cmds.commandPort(name=':9877', sourceType='python')\n"
+                snippet = (
+                    "\n# Added by 3D MCP Hub\n"
+                    "import maya.cmds as cmds\n"
+                    "import maya.utils\n"
+                    "def _cans_open_maya_mcp_port():\n"
+                    "    if not cmds.commandPort(':9877', query=True):\n"
+                    "        cmds.commandPort(name=':9877', sourceType='python')\n"
+                    "maya.utils.executeDeferred(_cans_open_maya_mcp_port)\n"
+                )
                 cur_txt = us.read_text(encoding="utf-8", errors="ignore") if us.exists() else ""
                 if ":9877" not in cur_txt:
                     us.write_text(cur_txt + snippet, encoding="utf-8")
-                    self._log_job(app_id, f"已自动写入自启端口脚本: {us}")
-            return "maya-mcp 已安装并接入 Codex，打开 Maya 并重启 Codex 即可连接 (:9877)。"
+                    self._log_job(app_id, f"已自动写入延迟自启端口脚本: {us}")
+                return "maya-mcp 已安装，已部署 maya_mcp_handlers.py 与延迟自启 userSetup.py，并接入 Codex（打开 Maya 并重启 Codex 即可连接 :9877）。"
+            return (
+                f"maya-mcp 已安装并接入 Codex。尚未检测到 Maya scripts 目录，"
+                f"请将 {ext_dir}\\maya_mcp_handlers.py 与 userSetup.py 复制到 %USERPROFILE%\\Documents\\maya\\scripts\\ 后启动 Maya (:9877)。"
+            )
 
         raise ValueError(f"不支持自动安装: {app_id}")
 
     def toggle_mcp(self, app_id: str, enable: bool) -> dict[str, Any]:
         try:
+            item = next((c for c in CATALOG if c["id"] == app_id), None)
+            if not item:
+                return {"ok": False, "error": f"未知软件: {app_id}"}
+
+            if app_id == "unreal" and enable:
+                ue_server = HUB_DATA_DIR / "repos" / "unreal-mcp" / "Python" / "unreal_mcp_server.py"
+                if not ue_server.is_file():
+                    return {
+                        "ok": False,
+                        "error": "Unreal Engine MCP 需先点击「一键安装 MCP」克隆仓库并同步 Python 依赖后，再接入 Codex。",
+                    }
+
             text = _read_config_text()
             backup = _backup_codex_config()
             if backup:
                 self.last_backup_path = backup
-
-            item = next((c for c in CATALOG if c["id"] == app_id), None)
-            if not item:
-                return {"ok": False, "error": f"未知软件: {app_id}"}
 
             mcp_key = item["mcp_key"]
             if app_id == "3dsmax" and enable:

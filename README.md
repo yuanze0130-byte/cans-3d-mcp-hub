@@ -11,15 +11,16 @@
 ## 核心能力（v0.3.7）
 - **左侧导航栏重设计（浅色 / 深色双主题）**：工作区（总览控制台 / Skills 中心 / 全栈三维矩阵 / Codex 配置）与工具（实时日志），底部集成状态、更新、帮助与打赏弹窗。
 - **3 步线性总览流程**：`① 配置环境` → `② 启动并连接软件` → `③ 打开 Codex 开聊`，支持 8 款三维软件切换、单实例自动连接与首句测试词复制。
-- **8 款主流三维软件 MCP 矩阵**（均为 MIT 协议）：
-  - Autodesk 3ds Max (`cl0nazepamm/3dsmax-mcp`) — 支持命名管道多实例精准切换与旧版 `mcp_bridge.gup` 自动备份清理
-  - Blender (`ahujasid/mcp-for-blender`)
-  - Cinema 4D (`kumoproductions/mcp-cinema4d`)
-  - Houdini (`JTCHE/houdini-mcp`)
-  - Rhino 8 (`jingcheng-chen/rhinomcp`)
-  - Unreal Engine (`chongdashu/unreal-mcp`)
-  - SketchUp (`mhyrr/sketchup-mcp`)
-  - Maya (`science-animated/maya-mcp`)
+- **8 款主流三维软件 MCP 矩阵**（含各上游实际许可说明）：
+  - Autodesk 3ds Max (`cl0nazepamm/3dsmax-mcp`, MIT) — 支持命名管道多实例精准切换与旧版 `mcp_bridge.gup` 自动备份清理
+  - Blender (`ahujasid/mcp-for-blender`, GPL-3.0-or-later)
+  - Cinema 4D (`kumoproductions/mcp-cinema4d`, MIT；主要面向 C4D 2026，2026.4+ 另内置官方 MCP)
+  - Houdini (`JTCHE/houdini-mcp`, MIT)
+  - Rhino 8 (`jingcheng-chen/rhinomcp`, MIT)
+  - Unreal Engine (`chongdashu/unreal-mcp`, 上游根目录未声明许可)
+  - SketchUp (`mhyrr/sketchup-mcp`, pyproject 标注 MIT)
+  - Maya (`science-animated/maya-mcp`, MIT)
+  > 端口提示：Blender 与 SketchUp 默认共用 TCP `:9876`，Houdini 与 Maya 默认共用 TCP `:9877`，并行使用时请错开端口。
 - **内置 Skills 中心**：在线同步自托管的 8 款三维软件 Skills 目录（离线回退内置 `3dsmax` 技能包），安装目标支持 Codex / 通用 Agents，不修改 Codex `config.toml`。
 - **Swarm 建模演示桥接**：通过 `swarm_bridge.py` / `swarm_view.py` 独立收纳在总览「辅助工具」中（支持开启 / 预览 / 关闭）；录屏由对应 Skill + OBS 完成。
 - **自动更新与稳定性修复**：
