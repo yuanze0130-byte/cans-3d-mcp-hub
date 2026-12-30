@@ -1,0 +1,8 @@
+{
+  "version": "0.3.7",
+  "installer_url": "https://cans.mcp.xiaozestudio.top/downloads/Cans-3D-MCP-Hub-Setup.exe",
+  "sha256": "d660d7ce2b0b95debc164a776b77cfad9063fb39d789640f3b95d7f2edc6cac6",
+  "size_bytes": 19911561,
+  "published_at": "2026-12-29T18:40:25Z",
+  "notes": "v0.3.7：修复 v0.3.6 启动后窗口无响应、客户端打不开的问题。原因是新增的窗口图标设置在后台线程同步调用窗口，导致界面卡死。现改为异步设置图标，失败也不影响启动；若启动异常会写入 %LOCALAPPDATA%\\3D-MCP-Hub\\startup-error.log。"
+}

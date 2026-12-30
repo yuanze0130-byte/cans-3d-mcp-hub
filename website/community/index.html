@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>社区 Skills 投稿与审核 · Cans MCP（罐头）</title>
+  <meta name="description" content="Cans MCP（罐头）社区 Skills 投稿与审核页面：使用 xiaozestudio.top（罐头）账号登录上传技能包、跟踪审核进度；浏览已上架社区技能包请前往 /skills/。" />
+  <meta name="theme-color" content="#FC7C08" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/site-nav.css" />
+  <link rel="stylesheet" href="./community.css?v=20261230" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <!-- Unified Site Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Cans MCP（罐头）首页">
+        <img class="brand-mark" src="/favicon.ico" alt="Cans MCP（罐头）图标" width="40" height="40" />
+        <span class="brand-wordmark">
+          <span class="brand-name">Cans MCP（罐头）</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#software">支持软件</a>
+        <a class="nav-link" href="/skills/">Skills 中心</a>
+        <a class="nav-link" href="/help/">帮助中心</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="nav-github-link" href="https://github.com/yuanze0130-byte/cans-3d-mcp-hub" target="_blank" rel="noopener noreferrer" aria-label="访问 GitHub 开源仓库">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="/#download">免费下载</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav">
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav hidden" id="mobileNav" role="region" aria-label="移动端导航">
+      <div class="mobile-nav-inner">
+        <a class="mobile-link" href="/#software">支持软件</a>
+        <a class="mobile-link" href="/skills/">Skills 中心</a>
+        <a class="mobile-link" href="/help/">帮助中心</a>
+        <div class="mobile-nav-actions">
+          <a class="btn btn-primary btn-sm" href="/#download">免费下载</a>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/yuanze0130-byte/cans-3d-mcp-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="community-main">
+    <section class="community-hero">
+      <div class="container">
+        <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span>社区投稿与审核 · 独立静态直供</span></div>
+        <h1 class="hero-title">社区 Skills 投稿与审核</h1>
+        <p class="hero-lead">
+          所有社区投稿均经自动安全校验与管理员人工审核后上架，与 8 款官方主包完全独立存放。
+        </p>
+
+        <div class="community-hero-notice">
+          <span>想浏览已上架的社区技能包？请前往 <a class="sw-link" href="/skills/?tab=community">Skills 中心 → 社区 Skills 分区</a>。</span>
+        </div>
+
+        <div class="community-controls-row">
+          <div class="community-tabs" role="tablist" aria-label="社区功能切换">
+            <button class="tab-btn is-active" id="tabBtnSubmit" role="tab" aria-selected="true" aria-controls="panelSubmit" type="button" data-tab="submit">
+              投稿上传
+            </button>
+            <button class="tab-btn" id="tabBtnBrowse" role="tab" aria-selected="false" aria-controls="panelBrowse" type="button" data-tab="browse">
+              已上架清单 <span class="tab-count" id="browseCount">0</span>
+            </button>
+            <button class="tab-btn tab-btn-admin hidden" id="tabBtnAdmin" role="tab" aria-selected="false" aria-controls="panelAdmin" type="button" data-tab="admin">
+              审核后台 <span class="tab-count" id="adminPendingCount">0</span>
+            </button>
+          </div>
+
+          <div class="community-auth-bar" id="headerAuthArea">
+            <button class="btn btn-secondary btn-sm" id="headerLoginBtn" type="button">登录 / 投稿</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container community-body">
+      <div id="globalToast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- TAB 1: Community Skills Catalog (kept intact for community.js compatibility) -->
+      <section id="panelBrowse" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnBrowse">
+        <div class="brutal-card toolbar-card">
+          <div class="toolbar-row">
+            <input id="catalogSearch" class="brutal-input" type="search" aria-label="搜索社区 Skills" placeholder="搜索技能包名称、作者、协议或技能关键词..." />
+            <button id="catalogRefreshBtn" class="btn-brutal btn-blue" type="button">刷新列表</button>
+          </div>
+          <div class="filter-pills" id="dccFilterPills" role="group" aria-label="按三维软件筛选">
+            <button class="pill is-active" type="button" data-dcc="all">全部</button>
+            <button class="pill" type="button" data-dcc="3dsmax">3ds Max</button>
+            <button class="pill" type="button" data-dcc="blender">Blender</button>
+            <button class="pill" type="button" data-dcc="unreal">Unreal</button>
+            <button class="pill" type="button" data-dcc="maya">Maya</button>
+            <button class="pill" type="button" data-dcc="rhino">Rhino</button>
+            <button class="pill" type="button" data-dcc="houdini">Houdini</button>
+            <button class="pill" type="button" data-dcc="c4d">Cinema 4D</button>
+            <button class="pill" type="button" data-dcc="sketchup">SketchUp</button>
+            <button class="pill" type="button" data-dcc="other">其他</button>
+          </div>
+          <p class="status-line" id="catalogStatus">正在加载社区 Skills 清单...</p>
+        </div>
+
+        <div id="catalogGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- TAB 2: Auth + Submit + My Submissions (default visible) -->
+      <section id="panelSubmit" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnSubmit">
+        <div id="authSection" class="auth-wrap">
+          <div class="brutal-card auth-card">
+            <span class="kicker">统一账号体系</span>
+            <h2>使用 xiaozestudio.top（罐头）账号登录或注册</h2>
+            <p class="muted">
+              登录使用与 <strong>xiaozestudio.top（罐头）</strong> 相同的账号，可直接用该站账号登录或注册。登录后即可上传社区 Skill 技能包并跟踪审核进度。
+            </p>
+
+            <div class="auth-mode-switch" role="tablist" aria-label="登录或注册">
+              <button class="mode-btn is-active" id="authModeLogin" type="button" data-mode="login">账号登录</button>
+              <button class="mode-btn" id="authModeRegister" type="button" data-mode="register">注册新账号</button>
+            </div>
+
+            <form id="loginForm" class="stack-form">
+              <label class="field">
+                <span>账号或邮箱</span>
+                <input class="brutal-input" id="loginAccount" name="account" type="text" autocomplete="username" required placeholder="输入用户名或邮箱" />
+              </label>
+              <label class="field">
+                <span>密码</span>
+                <input class="brutal-input" id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="输入密码" />
+              </label>
+              <p class="form-error hidden" id="loginError" role="alert"></p>
+              <button class="btn-brutal btn-orange" id="loginSubmitBtn" type="submit">登录</button>
+            </form>
+
+            <form id="registerForm" class="stack-form hidden">
+              <label class="field">
+                <span>邮箱</span>
+                <input class="brutal-input" id="regEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+              </label>
+              <label class="field">
+                <span>用户名</span>
+                <input class="brutal-input" id="regUsername" name="username" type="text" autocomplete="username" required placeholder="字母/数字/下划线" />
+              </label>
+              <label class="field">
+                <span>显示昵称（可选）</span>
+                <input class="brutal-input" id="regDisplayName" name="displayName" type="text" autocomplete="nickname" placeholder="将在社区卡片中展示" />
+              </label>
+              <label class="field">
+                <span>密码</span>
+                <input class="brutal-input" id="regPassword" name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="至少 6 位" />
+              </label>
+              <p class="form-error hidden" id="registerError" role="alert"></p>
+              <button class="btn-brutal btn-orange" id="registerSubmitBtn" type="submit">注册并登录</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="submitSection" class="hidden">
+          <div class="brutal-card user-bar">
+            <div>
+              <strong id="userDisplayName">已登录用户</strong>
+              <span class="muted" id="userMeta"></span>
+              <span class="badge badge-admin hidden" id="userAdminBadge">管理员</span>
+            </div>
+            <div class="user-bar-actions">
+              <button class="btn-brutal btn-ghost" id="logoutBtn" type="button">退出登录</button>
+            </div>
+          </div>
+
+          <div class="submit-layout">
+            <div class="brutal-card">
+              <span class="kicker">投稿上传</span>
+              <h2>上传社区 Skill 技能包</h2>
+              <p class="muted">
+                请上传 <code>.zip</code> 压缩包（最大 15 MB），包内须至少包含一个带有效 YAML frontmatter（含 <code>name</code> 字段）的 <code>SKILL.md</code>，建议附带 <code>LICENSE</code> 与 <code>NOTICE.md</code>。禁止可执行文件与越权路径。
+              </p>
+
+              <form id="submissionForm" class="stack-form">
+                <div class="field-row">
+                  <label class="field">
+                    <span>三维软件分类 *</span>
+                    <select class="brutal-input" id="subDcc" name="dcc" required>
+                      <option value="3dsmax">3ds Max</option>
+                      <option value="blender">Blender</option>
+                      <option value="unreal">Unreal Engine</option>
+                      <option value="maya">Maya</option>
+                      <option value="rhino">Rhino</option>
+                      <option value="houdini">Houdini</option>
+                      <option value="c4d">Cinema 4D</option>
+                      <option value="sketchup">SketchUp</option>
+                      <option value="other">其他</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>版本号 *</span>
+                    <input class="brutal-input" id="subVersion" name="version" type="text" required value="0.1.0" placeholder="例如 1.0.0" />
+                  </label>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>技能包名称 *</span>
+                    <input class="brutal-input" id="subName" name="name" type="text" required maxlength="80" placeholder="例如 Blender 硬表面倒角工作流" />
+                  </label>
+                  <label class="field">
+                    <span>开源协议 *</span>
+                    <input class="brutal-input" id="subLicense" name="license" type="text" required maxlength="64" value="MIT" placeholder="如 MIT / Apache-2.0" />
+                  </label>
+                </div>
+
+                <label class="field">
+                  <span>技能包简介 *</span>
+                  <textarea class="brutal-input" id="subDesc" name="description" rows="3" required maxlength="600" placeholder="简述适用软件版本、核心能力和使用场景..."></textarea>
+                </label>
+
+                <label class="field">
+                  <span>来源仓库或主页链接（可选）</span>
+                  <input class="brutal-input" id="subSourceUrl" name="source_url" type="url" maxlength="300" placeholder="https://github.com/..." />
+                </label>
+
+                <label class="field">
+                  <span>Skill 压缩包（.zip，最大 15 MB）*</span>
+                  <input class="brutal-input file-input" id="subFile" name="file" type="file" accept=".zip,application/zip" required />
+                </label>
+
+                <p class="form-error hidden" id="submitError" role="alert"></p>
+                <p class="form-success hidden" id="submitSuccess" role="status"></p>
+                <button class="btn-brutal btn-orange" id="submitPackBtn" type="submit">校验并提交审核</button>
+              </form>
+            </div>
+
+            <div class="brutal-card">
+              <div class="section-head">
+                <div>
+                  <span class="kicker">审核进度</span>
+                  <h2>我的投稿记录</h2>
+                </div>
+                <button class="btn-brutal btn-ghost btn-compact" id="refreshMineBtn" type="button">刷新</button>
+              </div>
+              <div id="mySubmissionsList" class="records-list">
+                <p class="muted">暂无投稿记录。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Admin Review Panel (UID 1 only) -->
+      <section id="panelAdmin" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnAdmin">
+        <div class="brutal-card toolbar-card">
+          <div class="section-head">
+            <div>
+              <span class="kicker">管理员专属</span>
+              <h2>社区 Skill 审核上架后台</h2>
+            </div>
+            <button class="btn-brutal btn-blue" id="adminRefreshBtn" type="button">刷新队列</button>
+          </div>
+          <div class="filter-pills" id="adminFilterPills" role="group" aria-label="按审核状态筛选">
+            <button class="pill is-active" type="button" data-status="pending">待审核</button>
+            <button class="pill" type="button" data-status="all">全部</button>
+            <button class="pill" type="button" data-status="approved">已上架</button>
+            <button class="pill" type="button" data-status="rejected">已驳回</button>
+            <button class="pill" type="button" data-status="unpublished">已下架</button>
+          </div>
+          <p class="status-line" id="adminStatus"></p>
+        </div>
+
+        <div id="adminList" class="admin-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Unified Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="/">
+            <img class="footer-brand-icon" src="/favicon.ico" alt="Cans MCP（罐头）图标" width="34" height="34" />
+            <strong>Cans MCP（罐头）</strong>
+          </a>
+          <p class="footer-note">
+            免费开源 Windows 桌面工具，让 Codex 直接操控 8 款主流三维软件。
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>导航</h4>
+          <ul class="footer-links">
+            <li><a href="/">首页</a></li>
+            <li><a href="/#software">支持软件</a></li>
+            <li><a href="/skills/">Skills 中心</a></li>
+            <li><a href="/help/">帮助中心</a></li>
+            <li><a href="/#download">免费下载</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>社区与开源</h4>
+          <ul class="footer-links">
+            <li><a href="/community/" class="is-active" aria-current="page">社区投稿</a></li>
+            <li><a href="https://github.com/yuanze0130-byte/cans-3d-mcp-hub" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Cans MCP（罐头） · 免费开源（MIT）</span>
+        <span>Windows 10/11 客户端 · 8 款三维软件 MCP 与官方 Skills</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site-nav.js" defer></script>
+  <script src="./community.js?v=20261229"></script>
+</body>
+</html>

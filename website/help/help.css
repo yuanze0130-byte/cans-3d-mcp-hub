@@ -1,0 +1,170 @@
+/* 帮助中心样式 — 与 Cans MCP（罐头）全站风格一致 */
+.help-main { padding-bottom: 36px; }
+.help-hero { padding: 42px 0 8px; }
+.help-hero .hero-title { margin: 12px 0 8px; }
+.help-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.help-toc a {
+  font-weight: 800;
+  font-size: 14px;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: #FFFFFF;
+  box-shadow: 3px 3px 0 #111111;
+}
+.help-toc a:hover { background: #EAF6FF; }
+.help-section { padding: 18px 0; }
+.help-card {
+  background: #FFFFFF;
+  border: 2px solid #111111;
+  border-radius: 22px;
+  box-shadow: 5px 5px 0 #111111;
+  padding: 28px;
+  min-width: 0;
+}
+.help-card h2 { margin: 8px 0 12px; font-size: clamp(24px, 3.8vw, 34px); letter-spacing: -0.03em; }
+.help-card h3 { margin: 22px 0 8px; font-size: 18px; }
+.help-card p { margin: 0 0 12px; }
+.help-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.help-mini {
+  border: 2px solid #111111;
+  border-radius: 16px;
+  background: #FFF4E8;
+  box-shadow: 3px 3px 0 #111111;
+  padding: 16px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.help-mini.is-blue { background: #EAF6FF; }
+.help-mini h3 { margin: 0; }
+.help-mini p { margin: 0; }
+.help-mini .btn { margin-top: auto; white-space: normal; text-align: center; }
+.help-note {
+  border: 2px solid #111111;
+  border-radius: 14px;
+  background: #FEF5E6;
+  padding: 12px 14px;
+  margin: 8px 0 14px;
+}
+.help-release-notes {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 2px solid #111111;
+  border-radius: 14px;
+  background: #EAF6FF;
+}
+.help-release-notes strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.help-release-notes p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.help-manual-box {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 2px solid #111111;
+  border-radius: 16px;
+  background: #FAF8F5;
+  box-shadow: 3px 3px 0 #111111;
+}
+.help-manual-box h3 {
+  margin-top: 0;
+}
+.help-list, .help-steps { margin: 8px 0 0; padding-left: 1.2em; }
+.help-list li, .help-steps li { margin: 0 0 8px; }
+.dot-legend {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.dot-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid #111111;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: #FAF8F5;
+}
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #111111; flex: none; }
+.dot-green { background: #0F9F6E; }
+.dot-blue { background: #089CFC; }
+.dot-orange { background: #FC7C08; }
+.dot-gray { background: #C5CAD3; }
+
+/* Codex prompts */
+.help-toc a.help-toc-codex { background: #FFF4E8; }
+.help-prompt {
+  min-width: 0;
+  border: 2px solid #111111;
+  border-radius: 16px;
+  background: #FFF4E8;
+  box-shadow: 3px 3px 0 #111111;
+  padding: 16px;
+}
+.help-prompt.is-blue { background: #EAF6FF; }
+.help-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.help-prompt-label { font-weight: 850; font-size: 16px; min-width: 0; }
+.help-card .help-prompt p { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
+.help-copy {
+  flex: none;
+  min-width: 94px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.2;
+  color: #111111;
+  background: #FFFFFF;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  padding: 7px 12px;
+  box-shadow: 2px 2px 0 #111111;
+  cursor: pointer;
+}
+.help-copy:hover { background: #FFE0BF; }
+.help-copy.is-copied { background: #CFF5E5; }
+.help-copy:focus-visible { outline: 3px solid #089CFC; outline-offset: 3px; }
+.help-prompt-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 14px 0 4px;
+}
+
+@media (max-width: 860px) {
+  .help-two, .dot-legend { grid-template-columns: 1fr; }
+  .help-card { padding: 20px 16px; }
+}
+@media (max-width: 640px) {
+  .help-hero { padding-top: 28px; }
+  .help-mini .btn, .help-toc a { width: 100%; }
+  .help-card { box-shadow: 4px 4px 0 #111111; }
+}

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Cans MCP（罐头）— 让 Codex 直接操控 8 款三维软件</title>
+  <meta name="description" content="Cans MCP（罐头）免费开源 Windows 客户端：一键部署 3ds Max、Blender 等 8 款三维软件 MCP 与官方 Skills，让 Codex 直接操控你的三维场景。" />
+  <meta name="theme-color" content="#FC7C08" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="./assets/icon/cans-mcp-nano3-512.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Cans MCP（罐头）" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="https://cans.mcp.xiaozestudio.top/" />
+  <meta property="og:title" content="Cans MCP（罐头）— 让 Codex 直接操控 8 款三维软件" />
+  <meta property="og:description" content="一键部署 3ds Max、Blender 等 8 款三维软件 MCP 与官方 Skills，打开 Codex 即可自然语言操控三维场景。" />
+  <meta property="og:image" content="https://cans.mcp.xiaozestudio.top/assets/icon/cans-mcp-nano3-512.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <!-- Unified Site Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand is-current" href="/" aria-current="page" aria-label="Cans MCP（罐头）首页">
+        <img class="brand-mark" src="/favicon.ico" alt="Cans MCP（罐头）图标" width="40" height="40" />
+        <span class="brand-wordmark">
+          <span class="brand-name">Cans MCP（罐头）</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#software">支持软件</a>
+        <a class="nav-link" href="/skills/">Skills 中心</a>
+        <a class="nav-link" href="/help/">帮助中心</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="nav-github-link" href="https://github.com/yuanze0130-byte/cans-3d-mcp-hub" target="_blank" rel="noopener noreferrer" aria-label="访问 GitHub 开源仓库">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="/#download">免费下载</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNav">
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav hidden" id="mobileNav" role="region" aria-label="移动端导航">
+      <div class="mobile-nav-inner">
+        <a class="mobile-link" href="/#software">支持软件</a>
+        <a class="mobile-link" href="/skills/">Skills 中心</a>
+        <a class="mobile-link" href="/help/">帮助中心</a>
+        <div class="mobile-nav-actions">
+          <a class="btn btn-primary btn-sm" href="/#download">免费下载</a>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/yuanze0130-byte/cans-3d-mcp-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span>免费开源 · Windows 10/11 · 8 款三维软件 MCP</span>
+            </div>
+            <h1 class="hero-title">
+              让 Codex 直接操控 <span class="hl-orange">3ds Max / Blender</span> 等 <span class="hl-blue">8 款三维软件</span>
+            </h1>
+            <p class="hero-lead">
+              Cans MCP（罐头）自动识别本机三维软件，一键部署 MCP 桥接与官方 Skills；安装完成后打开 Codex，直接用自然语言指挥三维场景。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="#download">免费下载</a>
+              <a class="btn btn-secondary btn-lg" href="/help/#quickstart">3 分钟上手</a>
+            </div>
+            <p class="hero-footnote">
+              <span class="pill-badge pill-amber">免费 · MIT 开源 · 开箱即用 · 自动检查更新</span>
+            </p>
+          </div>
+
+          <div class="hero-art">
+            <div class="mascot-showcase">
+              <svg class="hero-spark hero-spark-left" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <path d="M24 4 L28 18 L42 22 L28 26 L24 40 L20 26 L6 22 L20 18 Z" fill="#FC7C08" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+              </svg>
+              <svg class="hero-spark hero-spark-right" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path d="M18 3 L21 13 L31 16 L21 19 L18 29 L15 19 L5 16 L15 13 Z" fill="#089CFC" stroke="#111111" stroke-width="2.6" stroke-linejoin="round"/>
+              </svg>
+              <div class="mascot-card">
+                <img src="./assets/icon/cans-mcp-nano3-512.png" alt="Cans MCP（罐头）吉祥物：橙色罐身、电光蓝 MCP 插头帽与悬浮 3D 立方体" width="320" height="320" />
+              </div>
+              <div class="hero-float-card float-top">
+                <span class="pill-badge pill-orange" style="padding:2px 7px;border:1.5px solid #111;">官方</span>
+                <span>8 套完整 Skills</span>
+              </div>
+              <div class="hero-float-card float-mid">
+                <span class="pill-badge pill-blue" style="padding:2px 7px;border:1.5px solid #111;">8 款</span>
+                <span>主流三维软件</span>
+              </div>
+              <div class="hero-float-card float-bottom">
+                <span>Codex 一键写入配置</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Step User Onboarding -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-head is-centered">
+          <span class="section-kicker">4 步上手</span>
+          <h2 class="section-title">3 分钟接通 Codex 与你的三维软件</h2>
+          <p class="section-sub">从下载客户端到发第一句指令，全程图形化操作、开箱即用。</p>
+        </div>
+
+        <div class="quickstart-grid">
+          <article class="quickstart-card">
+            <span class="quickstart-num">1</span>
+            <h3>下载客户端</h3>
+            <p>下载 Windows 安装版并双击完成安装，按当前用户安装无需管理员权限。</p>
+            <a class="sw-link" href="#download">前往下载 →</a>
+          </article>
+
+          <article class="quickstart-card">
+            <span class="quickstart-num">2</span>
+            <h3>装 MCP</h3>
+            <p>打开总览控制台，选择已检测到的软件，一键安装桥接并写入 Codex 配置。</p>
+            <a class="sw-link" href="/help/#quickstart">查看步骤 →</a>
+          </article>
+
+          <article class="quickstart-card">
+            <span class="quickstart-num">3</span>
+            <h3>装 Skills</h3>
+            <p>在客户端 Skills 中心一键安装对应软件的官方技能包，也可在网页下载 ZIP。</p>
+            <a class="sw-link" href="/skills/">浏览 Skills →</a>
+          </article>
+
+          <article class="quickstart-card">
+            <span class="quickstart-num">4</span>
+            <h3>在 Codex 开聊</h3>
+            <p>重启 Codex 并新开会话，复制测试指令验证连通，之后直接用大白话提需求。</p>
+            <a class="sw-link" href="/help/#codex">复制测试词 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported 3D Software Matrix -->
+    <section class="section section-warm" id="software">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">支持软件</span>
+          <h2 class="section-title">支持 8 款主流三维软件</h2>
+          <p class="section-sub">全盘自动识别已安装版本，统一查看进程、端口与命名管道在线状态。</p>
+        </div>
+
+        <div class="filter-pills" id="softwareFilters" role="group" aria-label="筛选支持软件">
+          <button class="filter-pill is-active" type="button" data-sw-filter="all">全部 8</button>
+          <button class="filter-pill" type="button" data-sw-filter="full">全自动 5</button>
+          <button class="filter-pill" type="button" data-sw-filter="partial">半自动 3</button>
+          <button class="filter-pill" type="button" data-sw-filter="named_pipe">管道 1</button>
+          <button class="filter-pill" type="button" data-sw-filter="tcp">TCP 7</button>
+        </div>
+
+        <div class="software-grid" id="softwareGrid"></div>
+
+        <div class="callout-warn limits-callout">
+          <p class="warn-summary"><strong>已知限制</strong></p>
+          <div class="limits-grid">
+            <div class="limit-item">
+              <strong>仅 Windows 10/11</strong>
+              <span>桌面扫描依赖 Windows 注册表与命名管道，暂不支持 macOS 或 Linux。</span>
+            </div>
+            <div class="limit-item">
+              <strong>当前仅自动配置 Codex</strong>
+              <span>一键写入面向 Codex 的 <code>config.toml</code>（Skills 目录同时支持通用 Agents）。</span>
+            </div>
+            <div class="limit-item">
+              <strong>端口冲突与手动收尾</strong>
+              <span>Blender 与 SketchUp 默认同用 <code>:9876</code>，Houdini 与 Maya 同用 <code>:9877</code>；详见 <a class="sw-link" href="/help/#logs">帮助中心排障</a>。</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="trademark-note">
+          非背书声明：Cans MCP（罐头）为独立开源项目，与上述软件厂商无官方合作或背书关系；各名称与商标归各自权利方所有。当前仅 Blender 依据其公开次要品牌规范展示完整官方 Logo（链接至 blender.org），其余 7 款因品牌授权限制暂用文字徽章。
+        </p>
+      </div>
+    </section>
+
+    <!-- Core Features -->
+    <section class="section section-blue" id="features">
+      <div class="container">
+        <div class="section-head is-centered">
+          <span class="section-kicker">核心能力</span>
+          <h2 class="section-title">连得稳，管得住，上手更省心</h2>
+        </div>
+
+        <div class="feature-stack">
+          <!-- Row 1 -->
+          <article class="feature-row">
+            <div class="feature-copy">
+              <span class="pill-badge pill-green">全盘识别</span>
+              <h3>全盘识别软件，实时看状态</h3>
+              <p>任意盘符安装的三维软件都能自动发现并一键启动。</p>
+              <ul class="feature-points">
+                <li>支持多版本并行识别</li>
+                <li>每 3 秒探测进程、端口与管道在线状态</li>
+              </ul>
+            </div>
+            <div class="feature-art">
+              <svg viewBox="0 0 420 250" fill="none" role="img" aria-label="插画：雷达扫描不同盘符的三维软件安装路径并显示在线状态点">
+                <rect width="420" height="250" rx="14" fill="#FFFFFF" opacity="0.72"/>
+                <circle cx="136" cy="126" r="84" fill="#EAF6FF" stroke="#111111" stroke-width="2.6"/>
+                <circle cx="136" cy="126" r="56" fill="#FFFFFF" stroke="#089CFC" stroke-width="2.2" stroke-dasharray="6 6"/>
+                <circle cx="136" cy="126" r="28" fill="#FFF4E8" stroke="#FC7C08" stroke-width="2.2"/>
+                <path d="M136 126 L195 72" stroke="#111111" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="136" cy="126" r="7" fill="#111111"/>
+                <circle cx="96" cy="88" r="8" fill="#0F9F6E" stroke="#111111" stroke-width="2"/>
+                <circle cx="182" cy="152" r="8" fill="#FC7C08" stroke="#111111" stroke-width="2"/>
+                <circle cx="118" cy="176" r="7" fill="#089CFC" stroke="#111111" stroke-width="2"/>
+
+                <g transform="translate(238 40)">
+                  <rect x="0" y="0" width="166" height="36" rx="12" fill="#FFFFFF" stroke="#111111" stroke-width="2.2"/>
+                  <circle cx="16" cy="18" r="5" fill="#0F9F6E"/>
+                  <text x="27" y="22" font-size="10" font-weight="800" fill="#111111" font-family="monospace">C:\...\3dsmax.exe</text>
+                </g>
+                <g transform="translate(238 88)">
+                  <rect x="0" y="0" width="166" height="36" rx="12" fill="#FFFFFF" stroke="#111111" stroke-width="2.2"/>
+                  <circle cx="16" cy="18" r="5" fill="#FC7C08"/>
+                  <text x="27" y="22" font-size="10" font-weight="800" fill="#111111" font-family="monospace">D:\...\blender.exe</text>
+                </g>
+                <g transform="translate(238 136)">
+                  <rect x="0" y="0" width="166" height="36" rx="12" fill="#FFFFFF" stroke="#111111" stroke-width="2.2"/>
+                  <circle cx="16" cy="18" r="5" fill="#089CFC"/>
+                  <text x="27" y="22" font-size="10" font-weight="800" fill="#111111" font-family="monospace">E:\...\UE_5.7</text>
+                </g>
+                <g transform="translate(238 184)">
+                  <rect x="0" y="0" width="166" height="28" rx="14" fill="#111111"/>
+                  <text x="83" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF" font-family="sans-serif">每 3 秒自动探测刷新</text>
+                </g>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Row 2 -->
+          <article class="feature-row is-reversed">
+            <div class="feature-copy">
+              <span class="pill-badge pill-green">多实例路由</span>
+              <h3>3ds Max 多实例精准锁定</h3>
+              <p>同时开多个 Max 场景时，也能指定 AI 只连接目标窗口。</p>
+              <ul class="feature-points">
+                <li>覆盖 3ds Max 2023–2027 原生桥接</li>
+                <li>一键锁定目标 PID，也可随时切回自动路由</li>
+              </ul>
+            </div>
+            <div class="feature-art">
+              <svg viewBox="0 0 420 250" fill="none" role="img" aria-label="插画：两个并行运行的 3ds Max 窗口，通过橙色锁定图钉将连接路由到目标 PID">
+                <rect width="420" height="250" rx="14" fill="#FFFFFF" opacity="0.72"/>
+                <g transform="translate(28 36)">
+                  <rect x="4" y="4" width="176" height="72" rx="14" fill="#111111"/>
+                  <rect x="0" y="0" width="176" height="72" rx="14" fill="#FFF4E8" stroke="#FC7C08" stroke-width="2.8"/>
+                  <text x="16" y="28" font-size="12" font-weight="900" fill="#111111" font-family="sans-serif">3ds Max 2025 · 展厅.max</text>
+                  <text x="16" y="50" font-size="10.5" font-weight="700" fill="#0F9F6E" font-family="monospace">● PID 14820 · 管道在线</text>
+                </g>
+                <g transform="translate(28 134)">
+                  <rect x="0" y="0" width="176" height="72" rx="14" fill="#F3F5F8" stroke="#111111" stroke-width="2" stroke-dasharray="5 5"/>
+                  <text x="16" y="28" font-size="12" font-weight="800" fill="#475060" font-family="sans-serif">3ds Max 2023 · 道具.max</text>
+                  <text x="16" y="50" font-size="10.5" font-weight="700" fill="#667085" font-family="monospace">PID 20412 · 待机</text>
+                </g>
+                <path d="M210 72 C 254 72, 250 118, 286 118" stroke="#FC7C08" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="288" cy="118" r="7" fill="#FC7C08" stroke="#111111" stroke-width="2"/>
+                <g transform="translate(298 76)">
+                  <rect x="4" y="4" width="96" height="84" rx="18" fill="#111111"/>
+                  <rect x="0" y="0" width="96" height="84" rx="18" fill="#089CFC" stroke="#111111" stroke-width="2.6"/>
+                  <text x="48" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF" font-family="sans-serif">Codex</text>
+                  <text x="48" y="58" text-anchor="middle" font-size="9.5" font-weight="800" fill="#EAF6FF" font-family="monospace">MCP_MAX_PID</text>
+                </g>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Row 3 -->
+          <article class="feature-row">
+            <div class="feature-copy">
+              <span class="pill-badge pill-green">安全备份</span>
+              <h3>配置自动备份，安装全程可见</h3>
+              <p>改写 Codex 配置前自动备份，保留你原有的全部 MCP。</p>
+              <ul class="feature-points">
+                <li>保护 <code>node_repl</code>、<code>memory</code> 等已有条目</li>
+                <li>后台安装流式输出日志，改完提示重启生效</li>
+              </ul>
+            </div>
+            <div class="feature-art">
+              <svg viewBox="0 0 420 250" fill="none" role="img" aria-label="插画：config.toml 文件自动生成备份叠层并同步展示实时安装日志">
+                <rect width="420" height="250" rx="14" fill="#FFFFFF" opacity="0.72"/>
+                <rect x="34" y="42" width="132" height="156" rx="16" fill="#EAF6FF" stroke="#111111" stroke-width="2.2" transform="rotate(-4 34 42)"/>
+                <rect x="44" y="38" width="132" height="156" rx="16" fill="#FFFFFF" stroke="#111111" stroke-width="2.6"/>
+                <text x="60" y="66" font-size="11.5" font-weight="900" fill="#111111" font-family="monospace">config.toml</text>
+                <rect x="60" y="80" width="96" height="10" rx="5" fill="#0F9F6E" opacity="0.35"/>
+                <rect x="60" y="98" width="80" height="10" rx="5" fill="#111111" opacity="0.16"/>
+                <rect x="60" y="116" width="100" height="10" rx="5" fill="#FC7C08" opacity="0.5"/>
+                <rect x="60" y="134" width="88" height="10" rx="5" fill="#089CFC" opacity="0.4"/>
+                <rect x="60" y="160" width="96" height="20" rx="10" fill="#E9FBF3" stroke="#111111" stroke-width="1.6"/>
+                <text x="108" y="174" text-anchor="middle" font-size="9.5" font-weight="800" fill="#066B49" font-family="sans-serif">自动备份 ×20</text>
+
+                <rect x="206" y="46" width="184" height="150" rx="16" fill="#141821" stroke="#111111" stroke-width="2.8"/>
+                <circle cx="226" cy="68" r="5" fill="#FC7C08"/>
+                <circle cx="242" cy="68" r="5" fill="#089CFC"/>
+                <circle cx="258" cy="68" r="5" fill="#10B981"/>
+                <text x="224" y="98" font-size="10.5" font-weight="700" fill="#9AE6B4" font-family="monospace">[ok] backup saved</text>
+                <text x="224" y="120" font-size="10.5" font-weight="700" fill="#90CDF4" font-family="monospace">$ uv tool install ...</text>
+                <text x="224" y="142" font-size="10.5" font-weight="700" fill="#FBD38D" font-family="monospace">[ok] config updated</text>
+                <text x="224" y="164" font-size="10.5" font-weight="700" fill="#E2E8F0" font-family="monospace">restart Codex to apply</text>
+              </svg>
+            </div>
+          </article>
+        </div>
+
+        <details class="detail-fold">
+          <summary>展开底层实现细节（注册表 / 命名管道 / 备份路径）</summary>
+          <div class="detail-fold-body">
+            <ul class="status-list">
+              <li><strong>注册表扫描</strong>：扫描 <code>HKLM/HKCU Uninstall</code>、<code>WOW6432Node</code> 与 <code>App Paths</code>，过滤卸载器并按目录去重（30 秒缓存，支持手动刷新）。</li>
+              <li><strong>多实例路由</strong>：读取 <code>%LOCALAPPDATA%\3dsmax-mcp\instances\pid-*.json</code> 并探测管道存活，写入 <code>MCP_MAX_PID</code> / <code>MCP_MAX_PIPE</code>。</li>
+              <li><strong>备份与日志</strong>：备份保存在 <code>~/.codex/backups/</code>（保留最近 20 份），安装任务后台流式保留最近 200 行日志。</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Skills Hub Redirect Section (keeps /#skills-hub anchor) -->
+    <section class="section" id="skills-hub">
+      <div class="container">
+        <div class="skills-cta-banner">
+          <div class="skills-cta-copy">
+            <span class="section-kicker">Skills 中心</span>
+            <h2 class="section-title">8 款三维软件官方完整版技能包</h2>
+            <p class="section-sub">
+              Skills 已统一收敛至独立中心页，集中展示 8 款软件官方技能包与社区投稿包。推荐在桌面客户端的 Skills 中心一键安装，网页 ZIP 下载作为备用方式。
+            </p>
+          </div>
+          <div class="skills-cta-actions">
+            <a class="btn btn-primary btn-lg" href="/skills/">进入 Skills 中心</a>
+            <a class="btn btn-secondary btn-lg" href="/community/">社区投稿</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Windows Client Download -->
+    <section class="section section-warm" id="download">
+      <div class="container">
+        <div class="download-panel">
+          <div class="download-copy">
+            <span class="section-kicker">免费下载</span>
+            <h2 class="section-title">免费下载 Windows 客户端</h2>
+            <p class="section-sub">
+              Cans MCP（罐头）桌面客户端免费开源。安装版按当前用户安装、无需管理员权限；内置完整运行环境，开箱即用。已安装的客户端会自动检查更新。
+            </p>
+            <div class="download-badges">
+              <span class="pill-badge pill-orange">免费</span>
+              <span class="pill-badge pill-blue">开源 MIT</span>
+              <span class="pill-badge pill-green">Windows 10/11 x64</span>
+            </div>
+            <div class="download-actions">
+              <a class="btn btn-primary btn-lg" id="downloadExeBtn" href="/downloads/Cans-3D-MCP-Hub-Setup.exe" download>免费下载安装版（Setup.exe）</a>
+              <a class="btn btn-secondary btn-lg" href="/help/#quickstart">装完下一步 → 3 步快速上手</a>
+            </div>
+            <div class="download-sysreq">
+              <strong>系统要求：</strong>Windows 10 / 11（x64），以及 Microsoft Edge WebView2 运行时（Windows 11 通常已自带）。
+            </div>
+            <p class="download-note">
+              当前安装包暂未购买代码签名证书，Windows 首次运行若提示 SmartScreen，点「更多信息 → 仍要运行」即可。
+            </p>
+          </div>
+
+          <div class="download-meta">
+            <div class="download-file">
+              <strong id="dlVersionTitle">安装版 · Setup.exe · 正在读取最新版本…</strong>
+              <span id="dlSizeMeta">正在读取安装包信息…</span>
+              <span id="dlDateMeta" class="dl-date"></span>
+              <div class="dl-sha-row">
+                <code id="dlShaShort">SHA-256 正在读取…</code>
+                <button class="btn btn-secondary btn-xs hidden" type="button" id="dlCopyShaBtn">复制</button>
+              </div>
+            </div>
+
+            <details class="detail-fold download-hashes">
+              <summary>查看完整 SHA-256</summary>
+              <div class="detail-fold-body">
+                <p><strong>Cans-3D-MCP-Hub-Setup.exe</strong><br /><code id="dlShaFull">正在读取…</code></p>
+              </div>
+            </details>
+
+            <div class="download-notes-box" id="dlNotesBox">
+              <strong>更新说明</strong>
+              <p id="dlNotesText">正在读取最新版本更新说明…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unified Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="/">
+            <img class="footer-brand-icon" src="/favicon.ico" alt="Cans MCP（罐头）图标" width="34" height="34" />
+            <strong>Cans MCP（罐头）</strong>
+          </a>
+          <p class="footer-note">
+            免费开源 Windows 桌面工具，让 Codex 直接操控 8 款主流三维软件。
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>导航</h4>
+          <ul class="footer-links">
+            <li><a href="/" class="is-active" aria-current="page">首页</a></li>
+            <li><a href="/#software">支持软件</a></li>
+            <li><a href="/skills/">Skills 中心</a></li>
+            <li><a href="/help/">帮助中心</a></li>
+            <li><a href="/#download">免费下载</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>社区与开源</h4>
+          <ul class="footer-links">
+            <li><a href="/community/">社区投稿</a></li>
+            <li><a href="https://github.com/yuanze0130-byte/cans-3d-mcp-hub" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Cans MCP（罐头） · 免费开源（MIT）</span>
+        <span>Windows 10/11 客户端 · 8 款三维软件 MCP 与官方 Skills</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./site-nav.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
