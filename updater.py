@@ -26,7 +26,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
-APP_VERSION = "0.3.7"
+APP_VERSION = "0.3.8"
 UPDATE_HOST = "cans.mcp.xiaozestudio.top"
 DOWNLOAD_PREFIX = f"https://{UPDATE_HOST}/downloads/"
 LATEST_JSON_URL = DOWNLOAD_PREFIX + "latest.json"

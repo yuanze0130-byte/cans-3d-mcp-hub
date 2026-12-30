@@ -1,8 +1,8 @@
 {
-  "version": "0.3.7",
+  "version": "0.3.8",
   "installer_url": "https://cans.mcp.xiaozestudio.top/downloads/Cans-3D-MCP-Hub-Setup.exe",
-  "sha256": "d660d7ce2b0b95debc164a776b77cfad9063fb39d789640f3b95d7f2edc6cac6",
-  "size_bytes": 19911561,
-  "published_at": "2026-12-29T18:40:25Z",
-  "notes": "v0.3.7：修复 v0.3.6 启动后窗口无响应、客户端打不开的问题。原因是新增的窗口图标设置在后台线程同步调用窗口，导致界面卡死。现改为异步设置图标，失败也不影响启动；若启动异常会写入 %LOCALAPPDATA%\\3D-MCP-Hub\\startup-error.log。"
+  "sha256": "a6d749b9ec1f52f32f99e9b390674a25b90330d4345a0a8f7cfc83b2e3079d7c",
+  "size_bytes": 19912795,
+  "published_at": "2026-12-30T05:43:00Z",
+  "notes": "v0.3.8：补全 Maya MCP 自动部署（maya_mcp_handlers.py 与延迟自启 userSetup.py）；修复 Unreal Engine 未先克隆时接入 Codex 写入失效命令的问题；修复 Cinema 4D 预热 npm 包可能阻塞 120 秒的问题；修正各软件开源许可标注并补充 Houdini/Maya 共用 :9877 端口提示。"
 }

@@ -153,10 +153,10 @@ class WindowsLaunchTests(unittest.TestCase):
 
 class VersionTests(unittest.TestCase):
     def test_version_034(self):
-        self.assertEqual(updater.APP_VERSION, "0.3.7")
+        self.assertEqual(updater.APP_VERSION, "0.3.8")
         root = Path(__file__).resolve().parent
-        self.assertIn("v0.3.7", (root / "ui" / "index.html").read_text(encoding="utf-8"))
-        self.assertIn("CURRENT_FALLBACK_VERSION = '0.3.7'", (root / "ui" / "app.js").read_text(encoding="utf-8"))
+        self.assertIn("v0.3.8", (root / "ui" / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("CURRENT_FALLBACK_VERSION = '0.3.8'", (root / "ui" / "app.js").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

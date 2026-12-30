@@ -1339,7 +1339,7 @@
   let updateInfo = null;
   let updatePollTimer = null;
   let updateDismissedVersion = null;
-  const CURRENT_FALLBACK_VERSION = '0.3.7';
+  const CURRENT_FALLBACK_VERSION = '0.3.8';
 
   function fmtSize(bytes) {
     if (!bytes && bytes !== 0) return '—';

@@ -1,7 +1,7 @@
 # 罐头 · 3D MCP Hub — 项目开发与接手指南
 
 > 本文档面向接手本仓库的开发者与本地 Agent（Antigravity / Codex）。  
-> 仓库主线桌面客户端版本为 **`v0.3.7`**（仅发布安装版 `Setup.exe`，不再发布便携版 ZIP）。
+> 仓库主线桌面客户端版本为 **`v0.3.8`**（仅发布安装版 `Setup.exe`，不再发布便携版 ZIP）。
 
 ## 1. 项目定位
 「罐头 · 3D MCP Hub」是面向三维设计师的 Windows 桌面控制台与系统托盘工具，仓库同时收录线上官方静态站点源码（`website/`）：
@@ -19,7 +19,7 @@
 - **其他常用工具**：`uv` / `uvx`、`Node.js`、`Git`
 - **常用命令**：
   - 调试启动：`python app.py`
-  - 单元测试：`python -m unittest discover -s . -p "test_*.py"`（当前 77 项，全部应通过）
+  - 单元测试：`python -m unittest discover -s . -p "test_*.py"`（当前 81 项，全部应通过）
   - 静态官网本地预览：`python -m http.server -d website 8080`
   - JS 语法检查：`node --check ui/app.js` 等
 
@@ -27,7 +27,7 @@
 - `app.py`：桌面窗口入口、`pywebview` JS API 桥接、系统托盘、本地 HTTP 服务（含 `/api/app/version`）、`FindWindowW` + 异步 `PostMessageW(WM_SETICON)` 图标设置与启动异常日志（`%LOCALAPPDATA%\3D-MCP-Hub\startup-error.log`）。
 - `hub_backend.py`：核心后端，包含注册表扫描（带缓存与强制刷新）、3ds Max 命名管道探测、旧版 `mcp_bridge.gup` 自动备份清理、`explorer.exe` + `.lnk` 安全启动三维软件（隔离 `RedirectionGuard`）、异步安装任务与 Codex `config.toml` 备份读写。
 - `skills_store.py`：Skills 目录拉取、SHA-256 校验、防路径穿越安全解包与受管安装/升级/回滚。
-- `updater.py`：客户端版本常量 `APP_VERSION`（当前 `0.3.7`）、`downloads/latest.json` 自动更新清单检查与 SHA-256 校验下载。
+- `updater.py`：客户端版本常量 `APP_VERSION`（当前 `0.3.8`）、`downloads/latest.json` 自动更新清单检查与 SHA-256 校验下载。
 - `mcp_detect.py`：只读探测各软件 MCP 插件与服务端是否已安装。
 - `event_log.py`：结构化实时事件日志缓冲与查询。
 - `inno_diagnostics.py`：Inno Setup 安装日志解析与错误诊断。

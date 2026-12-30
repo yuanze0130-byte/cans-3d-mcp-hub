@@ -9,7 +9,7 @@
 ;     ISCC.exe /DDistDir=C:\path\to\dist\Cans-3D-MCP-Hub /DOutputDir=C:\path\to\release Cans-3D-MCP-Hub.iss
 
 #define MyAppName "罐头 · 3D MCP Hub"
-#define MyAppVersion "0.3.7"
+#define MyAppVersion "0.3.8"
 #define MyAppExeName "Cans-3D-MCP-Hub.exe"
 
 #ifndef OutputDir

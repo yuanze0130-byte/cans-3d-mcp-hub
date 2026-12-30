@@ -1,6 +1,6 @@
 # 罐头 · 3D MCP Hub
 
-面向三维设计师的 Windows 桌面控制台与官方静态站点仓库。当前桌面客户端版本：**`v0.3.7`**（仅发布安装版 `Setup.exe`）。
+面向三维设计师的 Windows 桌面控制台与官方静态站点仓库。当前桌面客户端版本：**`v0.3.8`**（仅发布安装版 `Setup.exe`）。
 
 - **官方主页**：https://cans.mcp.xiaozestudio.top/
 - **Skills 中心**：https://cans.mcp.xiaozestudio.top/skills/
@@ -8,7 +8,7 @@
 - **帮助中心**：https://cans.mcp.xiaozestudio.top/help/
 - **开发与接手指南**：[`AGENTS.md`](./AGENTS.md)
 
-## 核心能力（v0.3.7）
+## 核心能力（v0.3.8）
 - **左侧导航栏重设计（浅色 / 深色双主题）**：工作区（总览控制台 / Skills 中心 / 全栈三维矩阵 / Codex 配置）与工具（实时日志），底部集成状态、更新、帮助与打赏弹窗。
 - **3 步线性总览流程**：`① 配置环境` → `② 启动并连接软件` → `③ 打开 Codex 开聊`，支持 8 款三维软件切换、单实例自动连接与首句测试词复制。
 - **8 款主流三维软件 MCP 矩阵**（含各上游实际许可说明）：
@@ -42,7 +42,7 @@
 - `ui/`：桌面端原生 HTML / CSS / JS 界面与内置离线兜底 `ui/skills/`（保留 `cans-3dsmax-skills-0.2.0-{full,lite}.zip`）
 - `website/`：线上 P0/P1 官方静态网站源码（`/`、`/skills/`、`/community/`、`/help/`、`downloads/latest.json`、图标与合规品牌素材）
 - `Cans-3D-MCP-Hub.spec`、`Cans-3D-MCP-Hub.iss`、`Launch-3D-MCP-Hub.vbs`、`cans-mcp.ico`：打包与启动配置
-- `test_*.py`：77 项单元测试（涵盖更新、事件日志、3ds Max、Error 448 防护、Skills 存储、启动图标防卡死与 Swarm）
+- `test_*.py`：81 项单元测试（涵盖更新、事件日志、3ds Max、Error 448 防护、Skills 存储、启动图标防卡死、Swarm 与 MCP 安装修复）
 
 ## 本地运行与测试
 ```powershell
@@ -52,7 +52,7 @@ pip install pywebview pystray psutil Pillow pyinstaller
 # 启动桌面控制台
 python app.py
 
-# 运行全部 77 项单元测试
+# 运行全部 81 项单元测试
 python -m unittest discover -s . -p "test_*.py"
 
 # 本地预览官方静态站点

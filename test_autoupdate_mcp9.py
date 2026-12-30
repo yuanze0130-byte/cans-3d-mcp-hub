@@ -191,7 +191,7 @@ class UpdateFlowTests(unittest.TestCase):
 
     def test_installer_args(self):
         self.assertEqual(updater.INSTALLER_ARGS, ["/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS", "/SP-"])
-        self.assertEqual(updater.APP_VERSION, "0.3.7")
+        self.assertEqual(updater.APP_VERSION, "0.3.8")
 
 
 def _snapshot(root: Path) -> dict:
