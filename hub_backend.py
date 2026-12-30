@@ -6,6 +6,7 @@ and safe section-preserving Codex config.toml manager.
 """
 from __future__ import annotations
 
+import base64
 import ctypes
 import datetime
 import glob
@@ -21,12 +22,15 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 try:
     import psutil
 except ImportError:
     psutil = None
+
+from inno_diagnostics import explain_inno_failure, extract_legacy_plugin_path, read_inno_log
+from mcp_detect import detect_mcp_installed
 
 IS_WINDOWS = sys.platform == "win32"
 if IS_WINDOWS:
@@ -44,6 +48,8 @@ CODEX_CONFIG_PATH = USER_HOME / ".codex" / "config.toml"
 CODEX_BACKUP_DIR = USER_HOME / ".codex" / "backups"
 MAX_PLUGIN_XML = PROGRAM_DATA / "Autodesk" / "ApplicationPlugins" / "3dsmax-mcp" / "PackageContents.xml"
 MAX_INSTANCES_DIR = LOCAL_APPDATA / "3dsmax-mcp" / "instances"
+MAX_RUNTIME = Path(os.environ.get("ProgramW6432") or os.environ.get("ProgramFiles") or
+                   r"C:\Program Files") / "3dsmax-mcp" / "runtime"
 UV_BIN_DIR = USER_HOME / ".local" / "bin"
 
 
@@ -80,6 +86,12 @@ def _git_cmd() -> str:
 
 
 def _find_3dsmax_mcp_command() -> tuple[str, list[str]]:
+    # Same entry point as the official installer. uvx can resolve a different release.
+    python = MAX_RUNTIME / "python.exe"
+    site = MAX_RUNTIME / "Lib" / "site-packages"
+    if (python.is_file() and (site / "maxmcp" / "server.py").is_file()
+            and (site / "3dsmax_mcp-2.2.0.dist-info" / "METADATA").is_file()):
+        return str(python), ["-m", "maxmcp.server"]
     candidates = [
         LOCAL_APPDATA / "3dsmax-mcp" / "3dsmax-mcp.exe",
         LOCAL_APPDATA / "Programs" / "3dsmax-mcp" / "3dsmax-mcp.exe",
@@ -602,6 +614,155 @@ def _read_max_plugin_info() -> dict[str, Any]:
     return info
 
 
+
+def _find_legacy_max_mcp_plugins(extra_roots: list[Path] | None = None) -> list[Path]:
+    """Scan installed 3ds Max directories for legacy manual mcp_bridge.gup copies."""
+    candidate_roots: list[Path] = []
+    if extra_roots:
+        candidate_roots.extend(Path(r) for r in extra_roots)
+    else:
+        max_item = next((c for c in CATALOG if c["id"] == "3dsmax"), None)
+        if max_item:
+            reg_paths = _scan_windows_registry().get("3dsmax", [])
+            for entry in _scan_installed(max_item, reg_paths):
+                candidate_roots.append(Path(entry["path"]).parent)
+        prog_roots = [
+            Path(os.environ.get("ProgramW6432") or os.environ.get("ProgramFiles") or r"C:\Program Files"),
+            Path(r"C:\Program Files"),
+        ]
+        for pr in prog_roots:
+            autodesk = pr / "Autodesk"
+            if autodesk.is_dir():
+                for d in sorted(autodesk.glob("3ds Max *")):
+                    if d.is_dir():
+                        candidate_roots.append(d)
+
+    seen_roots: set[str] = set()
+    found: list[Path] = []
+    seen_files: set[str] = set()
+    for root in candidate_roots:
+        norm_root = os.path.normcase(os.path.normpath(str(root)))
+        if norm_root in seen_roots:
+            continue
+        seen_roots.add(norm_root)
+        for sub in ("plugins", "stdplugs"):
+            cand = root / sub / "mcp_bridge.gup"
+            if cand.is_file():
+                norm_f = os.path.normcase(os.path.normpath(str(cand)))
+                if norm_f not in seen_files:
+                    seen_files.add(norm_f)
+                    found.append(cand)
+    found.sort(key=lambda p: str(p).lower())
+    return found
+
+
+def _elevated_backup_and_remove_windows(src: Path, dst: Path) -> bool:
+    """Use an elevated PowerShell process on Windows to back up and remove a protected file."""
+    if not IS_WINDOWS:
+        return False
+    src_s = str(src).replace("'", "''")
+    dst_s = str(dst).replace("'", "''")
+    dst_dir_s = str(dst.parent).replace("'", "''")
+    ps_script = (
+        f"$ErrorActionPreference='Stop';"
+        f"New-Item -ItemType Directory -Force -Path '{dst_dir_s}' | Out-Null;"
+        f"if (-not (Test-Path -LiteralPath '{dst_s}')) {{ Copy-Item -LiteralPath '{src_s}' -Destination '{dst_s}' -Force }};"
+        f"Remove-Item -LiteralPath '{src_s}' -Force"
+    )
+    encoded = base64.b64encode(ps_script.encode("utf-16le")).decode("ascii")
+    wrapper = (
+        "Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -WindowStyle Hidden "
+        f"-ArgumentList '-NoProfile','-WindowStyle','Hidden','-EncodedCommand','{encoded}'"
+    )
+    try:
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", wrapper],
+            capture_output=True,
+            timeout=90,
+            creationflags=_no_window_flags(),
+        )
+    except Exception:
+        pass
+    return not src.exists()
+
+
+def _cleanup_legacy_max_mcp_plugins(
+    log_fn: Callable[[str], None] | None = None,
+    backup_base: Path | None = None,
+    extra_roots: list[Path] | None = None,
+    timestamp: str | None = None,
+) -> list[dict[str, str]]:
+    """Back up and remove legacy manual mcp_bridge.gup copies that block v2.2.0 Setup.exe."""
+    legacy_files = _find_legacy_max_mcp_plugins(extra_roots=extra_roots)
+    if not legacy_files:
+        return []
+
+    base = backup_base or (HUB_DATA_DIR / "backups" / "legacy-mcp-bridge")
+    ts = timestamp or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    cleaned: list[dict[str, str]] = []
+
+    for old_file in legacy_files:
+        max_dir_name = re.sub(r'[<>:"/\\|?*]+', "_", old_file.parent.parent.name).strip() or "3dsMax"
+        sub_name = old_file.parent.name.lower()
+        folder_name = f"{max_dir_name}-{ts}" if sub_name == "plugins" else f"{max_dir_name}-{sub_name}-{ts}"
+        dst_dir = base / folder_name
+        dst = dst_dir / "mcp_bridge.gup"
+
+        if log_fn:
+            log_fn(f"检测到旧版手动安装的 3ds Max 插件残留：{old_file}")
+
+        try:
+            dst_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(old_file, dst)
+        except OSError as e:
+            raise RuntimeError(
+                f"检测到旧版手动安装的插件残留：{old_file}，但备份至 {dst} 失败（{e}）。请手动备份并删除该文件后重试。"
+            ) from e
+
+        try:
+            old_file.unlink()
+        except PermissionError:
+            if log_fn:
+                log_fn(f"清理 {old_file} 需要管理员权限，正在请求提权移除（已备份至 {dst}）...")
+            if IS_WINDOWS:
+                _elevated_backup_and_remove_windows(old_file, dst)
+            if old_file.exists():
+                raise RuntimeError(
+                    f"检测到旧版手动安装的插件残留：{old_file}，自动清理需要管理员权限（或被取消）。"
+                    f"旧文件已备份至 {dst}，请手动删除 {old_file} 后再点击「一键安装 MCP」重试。"
+                )
+        except OSError as e:
+            raise RuntimeError(
+                f"检测到旧版手动安装的插件残留：{old_file}，自动删除失败（{e}）。"
+                f"旧文件已备份至 {dst}，请关闭 3ds Max 并手动删除 {old_file} 后重试。"
+            ) from e
+
+        if old_file.exists():
+            raise RuntimeError(
+                f"检测到旧版手动安装的插件残留：{old_file}，未能确认已删除。"
+                f"旧文件已备份至 {dst}，请手动删除 {old_file} 后重试。"
+            )
+
+        if log_fn:
+            log_fn(f"已备份并清理旧版插件：{old_file} -> {dst}")
+        cleaned.append({"source": str(old_file), "backup": str(dst)})
+
+    return cleaned
+
+
+def _running_3dsmax_pids() -> list[int]:
+    pids: list[int] = []
+    if psutil is None:
+        return pids
+    for proc in psutil.process_iter(["pid", "name"]):
+        try:
+            if (proc.info.get("name") or "").lower() in ("3dsmax.exe", "3dsmax"):
+                pids.append(int(proc.info["pid"]))
+        except Exception:
+            continue
+    return pids
+
+
 def _detect_mcp_installed(app_id: str, max_plugin: dict[str, Any]) -> tuple[bool, str]:
     """Real filesystem detection of whether each software's MCP is installed."""
     if app_id == "3dsmax":
@@ -763,7 +924,7 @@ def _backup_codex_config() -> str | None:
     if not CODEX_CONFIG_PATH.exists():
         return None
     CODEX_BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     dst = CODEX_BACKUP_DIR / f"config.toml.{ts}.bak"
     shutil.copy2(CODEX_CONFIG_PATH, dst)
     baks = sorted(CODEX_BACKUP_DIR.glob("config.toml.*.bak"), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -803,7 +964,71 @@ def _remove_mcp_section(text: str, mcp_key: str) -> str:
 
 
 def _toml_str(s: str) -> str:
-    return "'" + s.replace("'", "''") + "'"
+    return json.dumps(s, ensure_ascii=False) if "'" in s else "'" + s + "'"
+
+
+def _update_max_config(text: str, binding: dict[str, str] | None = None) -> str:
+    """Update only Hub-managed keys. None preserves the current target, {} unpins."""
+    cmd, args = _find_3dsmax_mcp_command()
+    changes: dict[str, dict[str, str | None]] = {
+        "": {"command": _toml_str(cmd), "args": "[" + ", ".join(map(_toml_str, args)) + "]"}
+    }
+    if binding is not None:
+        changes[".env"] = {k: _toml_str(binding[k]) if k in binding else None
+                           for k in ("MCP_MAX_PID", "MCP_MAX_PIPE")}
+
+    # Preserve comments, unknown keys, other servers and existing TOML string escaping.
+    header = re.compile(r"""^\s*\[\s*mcp_servers\s*\.\s*(?:"3dsmax-mcp"|'3dsmax-mcp'|3dsmax-mcp)"""
+                        r'(\.env)?\s*\]\s*(?:#.*)?$')
+    out = []
+    seen = set()
+    section = None
+    for line in text.splitlines(keepends=True):
+        if re.match(r"^\s*\[", line):
+            match = header.fullmatch(line)
+            section = (match.group(1) or "") if match else None
+            out.append(line)
+            if section in changes:
+                if not line.endswith("\n"):
+                    out.append("\n")
+                out.extend(f"{k} = {v}\n" for k, v in changes[section].items() if v is not None)
+                seen.add(section)
+            continue
+        if section in changes:
+            key = re.match(r"""^\s*["']?(\w+)["']?\s*=\s*(.*)$""", line)
+            if key and key[1] in changes[section]:
+                if key[1] == "args" and not re.fullmatch(r"\[.*\]\s*(?:#.*)?", key[2]):
+                    raise ValueError("Max args 需要单行数组，未改写配置")
+                continue
+            if key and key[1] == "env" and binding is not None:
+                raise ValueError("Max 使用内联 env，请先改为独立 env 表，未改写配置")
+        out.append(line)
+    result = "".join(out)
+    for suffix, items in changes.items():
+        if suffix in seen:
+            continue
+        values = "".join(f"{k} = {v}\n" for k, v in items.items() if v is not None)
+        if values:
+            result = result.rstrip("\n") + f'\n\n[mcp_servers."3dsmax-mcp"{suffix}]\n' + values
+    # Refuse ambiguous edits (e.g. table-like strings) when a TOML reader is available.
+    try:
+        import tomllib
+    except ImportError:
+        try:
+            import tomli as tomllib
+        except ImportError:
+            return result
+    expected = tomllib.loads(text)
+    entry = expected.setdefault("mcp_servers", {}).setdefault("3dsmax-mcp", {})
+    entry.update(command=cmd, args=args)
+    if binding is not None and ("env" in entry or binding):
+        env = entry.setdefault("env", {})
+        for key in changes[".env"]:
+            env.pop(key, None)
+        env.update(binding)
+    if tomllib.loads(result) != expected:
+        raise ValueError("Max 配置校验失败，未写入")
+    return result
 
 
 def _build_mcp_block(app_id: str, env_overrides: dict[str, str] | None = None) -> tuple[str, str]:
@@ -867,12 +1092,250 @@ def _build_mcp_block(app_id: str, env_overrides: dict[str, str] | None = None) -
 # HubBackend Class
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Windows Error 448 (ERROR_UNTRUSTED_MOUNT_POINT) / Redirection Guard
+# ---------------------------------------------------------------------------
+# Inno Setup 6 enables ProcessRedirectionTrustPolicy (EnforceRedirectionTrust=1)
+# on Setup, and Windows copies that mitigation into every child process. When the
+# installer starts this client (post-install launch or /RESTARTAPPLICATIONS), the
+# client inherits it, and a plain subprocess.Popen of 3ds Max passes it on again.
+# 3ds Max then fails to load plug-ins that sit behind a junction / symlink made by
+# a non-admin "C drive mover" (e.g. MAXtoA_2024) with DLL error 448.
+#
+# Measured on Windows 11 26100: a child started with subprocess.Popen,
+# os.startfile/ShellExecute, "cmd /c start", COM Shell.Application.ShellExecute
+# or WMI Win32_Process.Create keeps EnforceRedirectionTrust=1. Only asking the
+# already running desktop explorer.exe to open the target starts it with
+# EnforceRedirectionTrust=0 and with the user's normal environment (no
+# PyInstaller _MEIPASS / PYTHONHOME / PATH pollution). A temporary .lnk lets us
+# keep the working directory and pass arguments.
+
+_PYI_ENV_VARS = (
+    "_MEIPASS",
+    "_MEIPASS2",
+    "_PYI_APPLICATION_HOME_DIR",
+    "_PYI_ARCHIVE_FILE",
+    "_PYI_PARENT_PROCESS_LEVEL",
+    "_PYI_SPLASH_IPC",
+    "PYTHONHOME",
+    "PYTHONPATH",
+)
+
+
+def clean_child_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    """Copy of the environment without PyInstaller bootloader variables.
+
+    Also drops PATH entries that point into this frozen app's bundle directory
+    (sys._MEIPASS / _internal), so a launched 3D app never picks up the client's
+    bundled DLLs or Python runtime.
+    """
+    env = dict(os.environ if base is None else base)
+    for key in list(env):
+        if key in _PYI_ENV_VARS or key.upper().startswith("_PYI_"):
+            env.pop(key, None)
+    bundle = getattr(sys, "_MEIPASS", None)
+    bundle_norm = os.path.normcase(os.path.abspath(bundle)) if bundle else None
+    exe_dir = (
+        os.path.normcase(os.path.abspath(Path(sys.executable).parent))
+        if getattr(sys, "frozen", False)
+        else None
+    )
+    kept: list[str] = []
+    for part in env.get("PATH", "").split(os.pathsep):
+        if not part:
+            continue
+        norm = os.path.normcase(os.path.abspath(part.strip('"')))
+        if bundle_norm and (norm == bundle_norm or norm.startswith(bundle_norm.rstrip("\\/") + os.sep)):
+            continue
+        if exe_dir and norm == os.path.normcase(os.path.join(exe_dir, "_internal")):
+            continue
+        kept.append(part)
+    if "PATH" in env:
+        env["PATH"] = os.pathsep.join(kept)
+    return env
+
+
+def _quote_windows_arg(arg: str) -> str:
+    if arg and not any(ch in arg for ch in ' \t"'):
+        return arg
+    return '"' + arg.replace('"', '\\"') + '"'
+
+
+def _explorer_exe() -> str:
+    windir = os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows"
+    cand = Path(windir) / "explorer.exe"
+    return str(cand) if cand.exists() else "explorer.exe"
+
+
+def _write_launch_shortcut(lnk: Path, target: Path, args: list[str], workdir: Path) -> bool:
+    """Create a .lnk through WScript.Shell (COM in-process; nothing is launched here)."""
+    arguments = " ".join(_quote_windows_arg(a) for a in args)
+    script = (
+        "$w = New-Object -ComObject WScript.Shell; "
+        "$s = $w.CreateShortcut($env:CANS_LNK_PATH); "
+        "$s.TargetPath = $env:CANS_LNK_TARGET; "
+        "$s.Arguments = $env:CANS_LNK_ARGS; "
+        "$s.WorkingDirectory = $env:CANS_LNK_WORKDIR; "
+        "$s.WindowStyle = 1; "
+        "$s.Save(); "
+        "if (-not (Test-Path -LiteralPath $env:CANS_LNK_PATH)) { exit 3 }"
+    )
+    env = clean_child_env()
+    env["CANS_LNK_PATH"] = str(lnk)
+    env["CANS_LNK_TARGET"] = str(target)
+    env["CANS_LNK_ARGS"] = arguments
+    env["CANS_LNK_WORKDIR"] = str(workdir)
+    try:
+        res = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+            creationflags=_no_window_flags(),
+        )
+    except Exception:
+        return False
+    return res.returncode == 0 and lnk.exists()
+
+
+def _remove_later(path: Path, delay: float = 20.0) -> None:
+    def _rm() -> None:
+        time.sleep(delay)
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+    threading.Thread(target=_rm, daemon=True).start()
+
+
+def launch_detached_clean(
+    target: str | Path,
+    args: list[str] | tuple[str, ...] = (),
+    workdir: str | Path | None = None,
+) -> str:
+    """Start a GUI program so it does not inherit Redirection Guard or bundle env.
+
+    Returns the method used: "explorer" (clean break via desktop Explorer) or
+    "popen" (fallback with a cleaned environment; the mitigation may still be
+    inherited if this process carries it). Non-Windows: plain detached Popen.
+    """
+    target = Path(target)
+    workdir = Path(workdir) if workdir else target.parent
+    args = [str(a) for a in args]
+    if not IS_WINDOWS:
+        subprocess.Popen(
+            [str(target), *args],
+            cwd=str(workdir),
+            env=clean_child_env(),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return "popen"
+
+    try:
+        launch_dir = HUB_DATA_DIR / "launch"
+        launch_dir.mkdir(parents=True, exist_ok=True)
+        lnk = launch_dir / f"launch-{os.getpid()}-{int(time.time() * 1000)}.lnk"
+        if _write_launch_shortcut(lnk, target, args, workdir):
+            # explorer.exe hands the request to the running desktop shell, which
+            # opens the shortcut outside our process tree.
+            subprocess.Popen(
+                [_explorer_exe(), str(lnk)],
+                cwd=str(workdir),
+                env=clean_child_env(),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                close_fds=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            _remove_later(lnk)
+            return "explorer"
+    except Exception:
+        pass
+
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen(
+        [str(target), *args],
+        cwd=str(workdir),
+        env=clean_child_env(),
+        close_fds=True,
+        creationflags=flags,
+    )
+    return "popen"
+
+
+
+def _swarm_active(pid: int) -> bool:
+    if not IS_WINDOWS:
+        return False
+    try:
+        return bool(ctypes.windll.user32.FindWindowW(None, f"CansSwarm-{pid}"))
+    except Exception:
+        return False
+
+
+def _swarm_script_dir() -> Path:
+    """Directory that contains swarm_bridge.py / swarm_view.py (source tree or PyInstaller bundle)."""
+    candidates = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.append(Path(meipass))
+    candidates.append(Path(__file__).resolve().parent)
+    if getattr(sys, "frozen", False):
+        candidates.append(Path(sys.executable).resolve().parent)
+        candidates.append(Path(sys.executable).resolve().parent / "_internal")
+    for cand in candidates:
+        if (cand / "swarm_bridge.py").is_file() and (cand / "swarm_view.py").is_file():
+            return cand
+    return candidates[0]
+
+
 class HubBackend:
     def __init__(self) -> None:
         self.needs_codex_restart = False
         self.last_backup_path: str | None = None
         self._lock = threading.Lock()
         self.install_jobs: dict[str, dict[str, Any]] = {}
+        self._swarm_lock = threading.Lock()
+
+
+    def max_swarm(self, pid: int, action: str) -> dict[str, Any]:
+        if type(pid) is not int or pid <= 0 or action not in ("start", "stop", "preview"):
+            return {"ok": False, "error": "无效的实例或操作"}
+        if not self._swarm_lock.acquire(blocking=False):
+            return {"ok": False, "error": "正在切换演示模式，请稍候"}
+        try:
+            pipe = rf"\\.\pipe\3dsmax-mcp-pid-{pid}"
+            inst = _read_max_instance_files().get(pid, {})
+            if (not psutil or psutil.Process(pid).name().lower() != "3dsmax.exe"
+                    or inst.get("pipe") != pipe or not _probe_named_pipe(pipe)):
+                return {"ok": False, "error": "请等待目标 Max 的原生 MCP 管道就绪"}
+            runtime = MAX_RUNTIME / "python.exe"
+            bridge = _swarm_script_dir() / "swarm_bridge.py"
+            if not runtime.is_file():
+                return {"ok": False, "error": "未找到 3dsmax-mcp 官方运行时"}
+            if not bridge.is_file():
+                return {"ok": False, "error": "未找到 Swarm 演示脚本"}
+            proc = subprocess.run(
+                [str(runtime), str(bridge), action],
+                env={**os.environ, "MCP_MAX_PID": str(pid), "MCP_MAX_PIPE": pipe},
+                capture_output=True, timeout=25, creationflags=_no_window_flags())
+            if proc.returncode or _swarm_active(pid) != (action != "stop"):
+                return {"ok": False, "error": "Max 未确认切换，请检查 MAXScript 侦听器和弹窗"}
+            result = {"ok": True, "message": {"start": "Swarm 已开启，等待对象变化",
+                    "preview": "请切到 Max 查看多光标预览", "stop": "Swarm 已关闭"}[action]}
+            return result
+        except subprocess.TimeoutExpired:
+            return {"ok": False, "error": "Max 响应超时，请刷新查看状态"}
+        except (OSError, psutil.Error) as exc:
+            return {"ok": False, "error": str(exc)}
+        finally:
+            self._swarm_lock.release()
 
     def _log_job(self, app_id: str, line: str, step: str | None = None) -> None:
         with self._lock:
@@ -922,6 +1385,7 @@ class HubBackend:
         pinned_pid = int(pinned_pid_raw) if (pinned_pid_raw and str(pinned_pid_raw).isdigit()) else None
 
         apps_state: list[dict[str, Any]] = []
+        legacy_local: dict[str, bool] = {}
         total_running = 0
         total_bridges_online = 0
         total_codex_registered = 0
@@ -941,6 +1405,7 @@ class HubBackend:
                 total_codex_registered += 1
 
             mcp_installed, mcp_status_note = _detect_mcp_installed(app_id, max_plugin)
+            legacy_local[app_id] = mcp_installed
 
             bridge_online = False
             bridge_detail = "未检测到桥接"
@@ -960,6 +1425,7 @@ class HubBackend:
                         "pipe_alive": pipe_alive,
                         "claimed": bool(inst.get("claimed")),
                         "pinned": (pinned_pid == pid),
+                        "swarm_active": _swarm_active(pid),
                     })
                 running = enriched_running
                 if bridge_online:
@@ -1014,6 +1480,24 @@ class HubBackend:
                 "codex_entry": codex_servers.get(mcp_key),
                 "plugin_info": max_plugin if app_id == "3dsmax" else None,
             })
+
+        try:
+            detected = detect_mcp_installed(
+                [a["id"] for a in apps_state],
+                legacy_local=legacy_local,
+            )
+        except Exception:
+            detected = {}
+        for a in apps_state:
+            d = detected.get(a["id"]) or {}
+            sources = list(d.get("mcp_installed_sources") or [])
+            if a["mcp_installed"] and "本地程序" not in sources:
+                sources.append("本地程序")
+            if a.get("codex_registered") and "Codex" not in sources:
+                sources.insert(0, "Codex")
+            a["mcp_installed_sources"] = sources
+            a["mcp_local_artifacts"] = list(d.get("mcp_local_artifacts") or [])
+            a["mcp_installed"] = bool(a["mcp_installed"] or sources)
 
         return {
             "timestamp": datetime.datetime.now().strftime("%H:%M:%S"),
@@ -1092,15 +1576,40 @@ class HubBackend:
             pinfo = _read_max_plugin_info()
             if pinfo.get("installed") and pinfo.get("version") == "2.2.0":
                 self._log_job(app_id, "检测到 3dsmax-mcp v2.2.0 已安装（支持 2023–2027），跳过重复下载。", step="已安装 v2.2.0")
-                return "3dsmax-mcp v2.2.0 已就绪并接入 Codex，重启 Codex 后打开 3ds Max 即可使用。"
+                cmd, args = _find_3dsmax_mcp_command()
+                return f"已检测到 GUP v2.2.0。Codex 启动命令：{cmd} {' '.join(args)}。重启后需实测连接。"
+            self._log_job(app_id, "检查 3ds Max 目录是否存在旧版手动安装的 mcp_bridge.gup 残留...", step="检查旧版插件残留")
+            cleaned_legacy = _cleanup_legacy_max_mcp_plugins(
+                log_fn=lambda msg: self._log_job(app_id, msg)
+            )
+            if cleaned_legacy:
+                self._log_job(app_id, f"已自动备份并清理 {len(cleaned_legacy)} 个旧版 mcp_bridge.gup 插件，继续安装 v2.2.0。")
             setup_exe = HUB_DATA_DIR / "3dsmax-mcp-2.2.0-Setup.exe"
             url = "https://github.com/cl0nazepamm/3dsmax-mcp/releases/download/v2.2.0/3dsmax-mcp-2.2.0-Setup.exe"
             self._log_job(app_id, f"下载 {url} ...", step="下载 v2.2.0 安装包")
             urllib.request.urlretrieve(url, setup_exe)
             self._log_job(app_id, f"下载完成 ({setup_exe.stat().st_size // 1024 // 1024} MB)，静默安装中...", step="静默安装插件")
-            rc = self._run_cmd_logged(app_id, [str(setup_exe), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"])
+            log_dir = HUB_DATA_DIR / "logs"
+            log_dir.mkdir(parents=True, exist_ok=True)
+            setup_log = log_dir / f"3dsmax-mcp-setup-{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}.log"
+            running_max = _running_3dsmax_pids()
+            if running_max:
+                self._log_job(app_id, "提示：检测到 3ds Max 正在运行 (PID " + ", ".join(str(x) for x in running_max)
+                              + ")，3dsmax-mcp 安装程序要求先关闭 3ds Max，否则会以退出码 7 中断。")
+            rc = self._run_cmd_logged(app_id, [
+                str(setup_exe), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+                "/CLOSEAPPLICATIONS", f"/LOG={setup_log}",
+            ])
             if rc != 0:
-                raise RuntimeError(f"Setup.exe 返回退出码 {rc}")
+                detail = explain_inno_failure(rc, setup_log)
+                legacy_from_log = extract_legacy_plugin_path(read_inno_log(setup_log))
+                if legacy_from_log:
+                    self._log_job(app_id, f"安装日志指出存在旧版手动安装插件残留：{legacy_from_log}，请备份并删除该文件后重试。")
+                if running_max:
+                    detail += " 当前仍在运行的 3ds Max PID：" + ", ".join(str(x) for x in running_max) + "。"
+                for piece in detail.split(" | "):
+                    self._log_job(app_id, piece)
+                raise RuntimeError(detail)
             return "3dsmax-mcp v2.2.0 安装完成并接入 Codex，重启 Codex 后打开 3ds Max 即可连接。"
 
         if app_id == "blender":
@@ -1219,10 +1728,13 @@ class HubBackend:
                 return {"ok": False, "error": f"未知软件: {app_id}"}
 
             mcp_key = item["mcp_key"]
-            new_text = _remove_mcp_section(text, mcp_key)
-            if enable:
-                _, block = _build_mcp_block(app_id)
-                new_text = new_text.rstrip() + "\n" + block
+            if app_id == "3dsmax" and enable:
+                new_text = _update_max_config(text)
+            else:
+                new_text = _remove_mcp_section(text, mcp_key)
+                if enable:
+                    _, block = _build_mcp_block(app_id)
+                    new_text = new_text.rstrip() + "\n" + block
             CODEX_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
             CODEX_CONFIG_PATH.write_text(new_text, encoding="utf-8")
             self.needs_codex_restart = True
@@ -1243,14 +1755,12 @@ class HubBackend:
             if backup:
                 self.last_backup_path = backup
 
-            new_text = _remove_mcp_section(text, "3dsmax-mcp")
             env_overrides: dict[str, str] = {}
             if pid:
                 env_overrides["MCP_MAX_PID"] = str(pid)
                 if pipe:
                     env_overrides["MCP_MAX_PIPE"] = pipe
-            _, block = _build_mcp_block("3dsmax", env_overrides=env_overrides)
-            new_text = new_text.rstrip() + "\n" + block
+            new_text = _update_max_config(text, env_overrides)
             CODEX_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
             CODEX_CONFIG_PATH.write_text(new_text, encoding="utf-8")
             self.needs_codex_restart = True
@@ -1264,11 +1774,11 @@ class HubBackend:
             p = Path(exe_path)
             if not p.exists():
                 return {"ok": False, "error": f"找不到可执行文件: {exe_path}"}
-            flags = 0
-            if IS_WINDOWS:
-                flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-            subprocess.Popen([str(p)], cwd=str(p.parent), creationflags=flags)
-            return {"ok": True, "message": f"正在启动 {p.parent.name}..."}
+            # Launch through desktop Explorer on Windows so 3ds Max / other 3D apps
+            # do not inherit Redirection Guard (Windows DLL error 448) or the
+            # PyInstaller environment from this client.
+            method = launch_detached_clean(p, [], p.parent)
+            return {"ok": True, "message": f"正在启动 {p.parent.name}...", "launch_method": method}
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
@@ -1278,12 +1788,24 @@ class HubBackend:
     def open_config_file(self) -> dict[str, Any]:
         try:
             if IS_WINDOWS and CODEX_CONFIG_PATH.exists():
-                os.startfile(str(CODEX_CONFIG_PATH))
+                launch_detached_clean(CODEX_CONFIG_PATH, [], CODEX_CONFIG_PATH.parent)
             return {"ok": True}
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
     def open_url(self, url: str) -> dict[str, Any]:
+        if IS_WINDOWS and isinstance(url, str) and url.lower().startswith(("http://", "https://")):
+            try:
+                # Desktop Explorer opens the default browser outside our process tree.
+                subprocess.Popen(
+                    [_explorer_exe(), url],
+                    env=clean_child_env(),
+                    close_fds=True,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+                return {"ok": True}
+            except Exception:
+                pass
         import webbrowser
         webbrowser.open(url)
         return {"ok": True}

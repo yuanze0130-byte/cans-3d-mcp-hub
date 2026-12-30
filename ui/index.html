@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>罐头 · 3D MCP Hub</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" href="/cans-mcp-nano3.png" />
   <script>
     (function () {
       try {
@@ -15,19 +17,15 @@
     })();
   </script>
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./skills/center.css" />
 </head>
 <body>
-  <!-- 64px Frosted Minimalist Top Bar (Cans Signature) -->
-  <header class="site-header">
-    <div class="header-inner">
+  <div class="app-shell">
+    <!-- Left navigation rail -->
+    <aside class="side-rail" aria-label="主导航">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-            <rect x="2" y="2" width="32" height="32" rx="9" fill="#FC7C08" stroke="#111111" stroke-width="2.4"/>
-            <polygon points="18,8.5 27,13.5 18,18.5 9,13.5" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
-            <polygon points="9,13.5 18,18.5 18,28 9,23" fill="#089CFC" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
-            <polygon points="27,13.5 18,18.5 18,28 27,23" fill="#FFF5EB" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
-          </svg>
+          <img src="./cans-mcp-nano3.png" alt="" class="brand-icon-img" />
         </div>
         <div class="brand-text">
           <span class="brand-cn">罐头</span>
@@ -35,32 +33,72 @@
         </div>
       </div>
 
-      <nav class="site-nav" role="tablist">
-        <button class="nav-link is-active" data-tab="overview" role="tab">总览控制台</button>
-        <button class="nav-link" data-tab="matrix" role="tab">全栈三维矩阵</button>
-        <button class="nav-link" data-tab="codex" role="tab">Codex 配置</button>
+      <nav class="site-nav" role="tablist" aria-orientation="vertical">
+        <span class="nav-group-label">工作区</span>
+        <button class="nav-link is-active" data-tab="overview" data-title="总览控制台" role="tab"><span class="nav-ico" aria-hidden="true">◎</span><span>总览控制台</span></button>
+        <button class="nav-link" data-tab="skills" data-title="Skills 中心" role="tab"><span class="nav-ico" aria-hidden="true">✦</span><span>Skills 中心</span></button>
+        <button class="nav-link" data-tab="matrix" data-title="全栈三维矩阵" role="tab"><span class="nav-ico" aria-hidden="true">▦</span><span>全栈三维矩阵</span></button>
+        <button class="nav-link" data-tab="codex" data-title="Codex 配置" role="tab"><span class="nav-ico" aria-hidden="true">⚙</span><span>Codex 配置</span></button>
+        <span class="nav-group-label">工具</span>
+        <button class="nav-link" data-tab="logs" data-title="实时日志" role="tab"><span class="nav-ico" aria-hidden="true">≡</span><span>实时日志</span></button>
       </nav>
 
-      <div class="header-actions">
+      <div class="rail-foot">
         <div class="codex-pill" id="codexPill" title="Codex 桌面端运行状态">
           <span class="dot"></span>
           <span id="codexPillText">检测中...</span>
         </div>
-        <button class="icon-btn" id="refreshBtn" title="立即刷新状态">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
-          </svg>
+        <button class="version-pill" id="versionPill" type="button" title="检查客户端更新">
+          <span class="version-pill-dot"></span><span id="versionPillText">v0.3.7 · 检查更新</span>
         </button>
-        <button class="icon-btn" id="themeBtn" title="切换浅色 / 深色主题">
-          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-        </button>
+        <div class="rail-foot-row">
+          <button class="rail-link" id="helpBtn" type="button" title="打开官网帮助中心：如何使用本客户端">
+            <span class="help-mark" aria-hidden="true">?</span><span>帮助</span>
+          </button>
+          <button class="rail-link" id="tipBtn" type="button" title="支付宝扫码打赏">
+            <span aria-hidden="true">♡</span><span>打赏</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="pageTitle">总览控制台</h1>
+          <div class="meta-stamp">
+            <span id="machineName">DESKTOP-ME7U89R</span>
+            <span aria-hidden="true">·</span>
+            <span>刷新于 <strong id="lastUpdated">--:--:--</strong></span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="refreshBtn" title="立即刷新状态" aria-label="立即刷新状态">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="themeBtn" title="切换浅色 / 深色主题" aria-label="切换浅色 / 深色主题">
+            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+    <!-- Client Update Banner -->
+    <div class="update-banner hidden" id="updateBanner" role="status">
+      <div class="update-banner-left">
+        <span class="badge-update">新版本</span>
+        <span id="updateBannerText">发现新版本</span>
+      </div>
+      <div class="update-banner-actions">
+        <button class="btn-mini" id="updateLaterBtn" type="button">稍后</button>
+        <button class="btn btn-primary btn-sm" id="updateOpenBtn" type="button">立即更新</button>
       </div>
     </div>
-  </header>
 
-  <main class="main-wrap">
     <!-- Restart Notice Banner -->
     <div class="restart-banner hidden" id="restartBanner">
       <div class="restart-banner-left">
@@ -72,64 +110,51 @@
 
     <!-- TAB 1: OVERVIEW -->
     <section class="tab-panel is-active" id="tab-overview">
-      <!-- Hero KPI Strip -->
-      <div class="hero-strip">
-        <div class="hero-head">
-          <div>
-            <div class="eyebrow">CANS STUDIO · 3D AI BRIDGE</div>
-            <h1 class="hero-title">三维软件 <span class="accent-orange">MCP</span> 实时控制台</h1>
-          </div>
-          <div class="meta-stamp">
-            <span id="machineName">DESKTOP-ME7U89R</span>
-            <span>·</span>
-            <span>刷新于 <strong id="lastUpdated">--:--:--</strong></span>
-          </div>
+      <div class="kpi-grid" aria-label="状态概览">
+        <div class="kpi-card">
+          <div class="kpi-label">MCP 桥接在线</div>
+          <div class="kpi-value" id="kpiBridges">0</div>
+          <div class="kpi-note">实时管道 / 端口探测</div>
         </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">MCP 桥接在线</div>
-            <div class="kpi-value-row">
-              <span class="kpi-value" id="kpiBridges">0</span>
-              <span class="kpi-tag tag-blue">实时管道 / 端口探测</span>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">运行中的三维进程</div>
-            <div class="kpi-value-row">
-              <span class="kpi-value" id="kpiRunning">0</span>
-              <span class="kpi-tag tag-neutral" id="kpiInstalledNote">本机已装 0 款</span>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Codex 已接入 MCP</div>
-            <div class="kpi-value-row">
-              <span class="kpi-value" id="kpiRegistered">0</span>
-              <span class="kpi-tag tag-orange">自动备份 config.toml</span>
-            </div>
-          </div>
+        <div class="kpi-card">
+          <div class="kpi-label">运行中的三维进程</div>
+          <div class="kpi-value" id="kpiRunning">0</div>
+          <div class="kpi-note" id="kpiInstalledNote">本机已装 0 款</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Codex 已接入 MCP</div>
+          <div class="kpi-value" id="kpiRegistered">0</div>
+          <div class="kpi-note">修改前自动备份 config.toml</div>
         </div>
       </div>
 
-      <!-- Featured 3ds Max Control Center -->
       <div class="section-head">
-        <h2>3ds Max 核心桥接与多实例切换</h2>
-        <span class="section-sub">支持 2023–2027 原生 GUP 管道与参考图叠线建模</span>
+        <h2 id="activeDccSectionTitle">选择三维软件</h2>
+        <span class="section-sub" id="activeDccSectionSub">切换软件查看连接步骤、运行实例与配套 Skills</span>
       </div>
+      <div class="dcc-switcher" id="dccSwitcher" role="tablist" aria-label="切换三维软件"></div>
       <div id="maxFeaturedCard"></div>
 
-      <!-- Other Mainstream 3D MCP Quick Grid -->
-      <div class="section-head" style="margin-top: 28px;">
-        <h2>主流三维软件 MCP 接入</h2>
-        <span class="section-sub">全盘注册表自动识别已装版本 · 支持一键自动安装 MCP 与写入 Codex</span>
-      </div>
-      <div class="dcc-grid" id="overviewMatrixGrid"></div>
+      <!-- Secondary utilities (Swarm demo for 3ds Max) -->
+      <div class="utility-slot" id="swarmSlot"></div>
     </section>
 
-    <!-- TAB 2: FULL MATRIX -->
+    <!-- TAB 2: SKILLS CENTER -->
+    <section class="tab-panel" id="tab-skills" role="tabpanel" aria-label="Skills 中心">
+      <div class="section-head">
+        <span class="section-sub">三维软件官方 Skills 完整版 · 一软件一包 · 网站校验同步 · 一键原子安装</span>
+      </div>
+      <div class="skills-toolbar">
+        <input id="skillsSearch" type="search" placeholder="搜索技能，如材质、动画、UV" aria-label="搜索 Skills" />
+        <button id="skillsRefresh" type="button">同步列表</button>
+      </div>
+      <p id="skillsStatus" role="status">尚未连接 Skills 同步服务</p>
+      <div id="skillsList" class="skills-list"></div>
+    </section>
+
+    <!-- TAB 3: FULL MATRIX -->
     <section class="tab-panel" id="tab-matrix">
       <div class="section-head">
-        <h2>全栈主流三维软件 MCP 矩阵</h2>
         <span class="section-sub">共收录 8 款主流开源 3D MCP（MIT 许可），实时探测进程与本地桥接端口</span>
       </div>
       <div class="dcc-grid" id="fullMatrixGrid"></div>
@@ -138,7 +163,6 @@
     <!-- TAB 3: CODEX CONFIG -->
     <section class="tab-panel" id="tab-codex">
       <div class="section-head">
-        <h2>Codex MCP 配置中心</h2>
         <span class="section-sub">仅增删三维软件 MCP 条目，严格保留 <code>node_repl</code>、<code>memory</code> 与所有个人设置</span>
       </div>
       <div class="config-card">
@@ -166,7 +190,41 @@
         </div>
       </div>
     </section>
+    <!-- TAB: LIVE LOGS -->
+    <section class="tab-panel" id="tab-logs">
+      <section class="log-panel" id="liveLogPanel" aria-label="实时日志">
+        <div class="log-head">
+          <div class="log-head-top">
+            <div class="log-title-group">
+              <span class="log-live-badge is-live" id="logLiveBadge"><span class="log-live-dot"></span><span id="logLiveText">实时监听中</span></span>
+              <span class="badge-gray" id="logCountBadge">共 0 条</span>
+            </div>
+            <div class="log-actions">
+              <button class="btn-mini" id="logPauseBtn" type="button">暂停</button>
+              <button class="btn-mini is-active" id="logAutoScrollBtn" type="button" aria-pressed="true">自动滚动</button>
+              <button class="btn-mini" id="logCopyBtn" type="button">复制</button>
+              <button class="btn-mini btn-mini-danger" id="logClearBtn" type="button">清空</button>
+            </div>
+          </div>
+          <div class="log-toolbar">
+            <div class="log-filters" role="group" aria-label="按级别筛选日志">
+              <button class="log-filter-pill is-active" data-log-level="ALL" type="button">全部</button>
+              <button class="log-filter-pill is-info" data-log-level="INFO" type="button">INFO</button>
+              <button class="log-filter-pill is-ok" data-log-level="OK" type="button">OK</button>
+              <button class="log-filter-pill is-warn" data-log-level="WARN" type="button">WARN</button>
+              <button class="log-filter-pill is-err" data-log-level="ERR" type="button">ERR</button>
+            </div>
+            <input class="log-search" id="logSearchInput" type="search" placeholder="筛选日志内容或来源（如 BRIDGE / SKILLS / CODEX）" aria-label="筛选实时日志" />
+          </div>
+        </div>
+        <div class="log-viewport" id="logStream" role="log" aria-live="polite">
+          <div class="log-empty">正在读取实时日志...</div>
+        </div>
+      </section>
+    </section>
   </main>
+    </div>
+  </div>
 
   <!-- Setup Drawer / Modal -->
   <div class="modal-backdrop hidden" id="setupModal">
@@ -216,9 +274,64 @@
     </div>
   </div>
 
+  <!-- Client Update Modal -->
+  <div class="modal-backdrop hidden" id="updateModal">
+    <div class="modal-card modal-update" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+      <div class="modal-head">
+        <div class="modal-brand">
+          <img src="./cans-mcp-nano3.png" alt="" class="modal-mascot" />
+          <div>
+            <span class="badge-update" id="updateModalBadge">客户端更新</span>
+            <h3 id="updateModalTitle">检查更新</h3>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeUpdateModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="update-versions">
+          <div><span class="sub-label">当前版本</span><strong id="updateCurrentVer">v0.3.7</strong></div>
+          <div><span class="sub-label">最新版本</span><strong id="updateLatestVer">—</strong></div>
+          <div><span class="sub-label">安装包大小</span><strong id="updateSize">—</strong></div>
+        </div>
+        <div class="update-notes-label">更新说明</div>
+        <pre class="update-notes" id="updateNotes">—</pre>
+        <div class="update-progress hidden" id="updateProgressBox">
+          <div class="update-progress-bar"><div class="update-progress-fill" id="updateProgressFill"></div></div>
+          <span id="updateProgressText"></span>
+        </div>
+        <p class="update-hint">升级会下载官方安装版并校验 SHA-256，校验通过后静默安装并自动重新打开客户端。</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" id="updateRecheckBtn" type="button">重新检查</button>
+        <button class="btn btn-primary btn-sm" id="updateInstallBtn" type="button">下载并升级</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tip Modal -->
+  <div class="modal-backdrop hidden" id="tipModal">
+    <div class="modal-card modal-tip" role="dialog" aria-modal="true" aria-labelledby="tipModalTitle">
+      <div class="modal-head">
+        <div class="modal-brand">
+          <img src="./cans-mcp-nano3.png" alt="" class="modal-mascot" />
+          <div>
+            <span class="badge-orange">支持 Cans MCP</span>
+            <h3 id="tipModalTitle">请罐头喝杯咖啡</h3>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeTipModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body tip-body">
+        <img class="tip-qr" src="./收钱​.jpg" width="220" height="220" alt="支付宝打赏二维码" />
+        <p class="tip-caption">使用支付宝扫码打赏，感谢支持持续更新。</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast hidden" id="toast"></div>
 
   <script src="./app.js"></script>
+  <script src="./skills/center.js"></script>
 </body>
 </html>

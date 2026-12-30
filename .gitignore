@@ -2,8 +2,13 @@ __pycache__/
 *.py[cod]
 *.exe
 *.zip
+!ui/skills/cans-3dsmax-skills-*-full.zip
+!ui/skills/cans-3dsmax-skills-*-lite.zip
 *.log
 .venv/
 venv/
+build/
+dist/
+release/
 .DS_Store
 Thumbs.db
